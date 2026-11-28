@@ -12,27 +12,78 @@ The debug APK is written to `app/build/outputs/apk/debug/RatsKey-debug.apk`.
 
 Install the [RatsKey test APK](RatsKey-test.apk). This build installs alongside the earlier test keyboard. Its settings and learned words start fresh. Open **RatsKey**, enable it in Android keyboard settings, and select it as your input method.
 
-## Typing and editing
+---
 
-- Tap individual keys or swipe a word with two fingers at once.
-- Tap a word in the suggestion row to choose it. Between words, the same row gives you access to emoji, copy and paste.
-- Hold **Space** and slide left or right to move the cursor. Release to resume typing.
-- Save words to a personal dictionary for each language. Word suggestions and saved words work offline.
+# Quick overview 
 
-## Languages and Arabic input
 
-- Tap the globe to switch between your last two languages. Hold it to open the language chooser.
-- Type Arabic with Arabic-Indic digits, letter variants and a built-in dictionary of 48,060 ranked words.
-- Hold an Arabic letter for its secondary characters. For example, hold ض for fatha or ا for alif variants.
-- Hold the period for the full strip of vowel marks and elongation. You can add multiple marks to the same letter.
+## 1. Current project
 
-## Emoji, text emotes and Unicode
+| Property | Details |
+|---|---|
+| Application | RatsKey |
+| Version | 2.29.4 |
+| Package | com.ratskey.keyboard |
+| Language | Java 17 |
+| Minimum Android | Android 6.0 |
+| Target Android | Android 15 (API 35) |
+| Build system | Gradle 8.9 |
+| Dependencies | Primarily native Android APIs |
+| Source code | Approximately 9,000 lines of keyboard Java code |
+| Internet permission | None |
+| GitHub profile | TwistedRail |
 
-- Tap **Emoji** to browse by category. Hold **Enter** to open text emotes, and tap **+** to save your own.
-- Browse Unicode blocks or search by character name, code point, LaTeX command or Alt code. For example, search for `U+1D11E` to find the musical G clef.
-- Explore IBM PC and Windows Alt codes. Hold a character to see its name and codes, or tap to insert it.
+## 2. Existing features
 
-## Keyboard appearance
+### Typing engine
 
-- Choose a theme preset or adjust individual colors for key faces, labels, borders, highlights, function keys and the keyboard background.
-- Open **Keyboard settings → Theme colors** to use the color picker. The keyboard preview updates as you edit, and **Save theme** applies your palette.
+- Simultaneous two-finger swipe typing.
+- Conventional single-key typing.
+- Dictionary-based word recognition and correction.
+- Personal dictionaries for individual languages.
+- Automatic capitalization, spacing and punctuation.
+- Cursor navigation by holding and sliding the spacebar.
+- Copy and paste controls.
+
+
+
+### Multilingual support
+
+There are keyboard configurations for seven languages:
+
+- Arabic
+- English
+- French
+- German
+- Spanish
+- Italian
+- Hungarian
+
+It also includes QWERTY, QWERTZ, AZERTY and Dvorak layouts.
+
+The Arabic implementation comes with a 48,060-word dictionary, Arabic-Indic digits, diacritics, letter variants and elongation characters. _still a work in progress_
+
+### Unicode and emoji
+
+ it includes:
+
+| Feature | Coverage |
+|---|---:|
+| Unicode entries | 310,341 |
+| Emoji sequences | 3,963 |
+| Unicode blocks | 350 |
+| LaTeX command mappings | 3,004 |
+| IBM CP437 characters | 256 |
+| Windows CP1252 characters | 251 |
+
+You can search for symbols by name, hexadecimal code point, decimal value, LaTeX command or Alt code.
+
+There are bundled fonts for mathematical symbols, musical notation, emoji and other special characters, along with custom text emoticons.
+
+### Appearance
+
+- Multiple theme presets.
+- Customizable key and background colors.
+- Interactive color picker.
+- Live keyboard theme preview.
+- Configurable keyboard dimensions and layouts.
