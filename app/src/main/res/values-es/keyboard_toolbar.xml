@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picker_scroll_position">Posición de desplazamiento</string>
+    <string name="km_tools_emoji">Emoji</string>
+    <string name="km_tools_copy">Copiar</string>
+    <string name="km_tools_paste">Pegar</string>
+    <string name="km_tools_back">Volver a las herramientas del teclado</string>
+    <string name="km_tools_categories">Elegir categoría de emojis, actual: %1$s</string>
+    <string name="km_picker_emotes">Emoticonos</string>
+    <string name="km_picker_all">Todos</string>
+    <string name="km_picker_add">Añadir un emoticono</string>
+    <string name="km_picker_hint">Escribe tu emoticono</string>
+    <string name="km_picker_save">Guardar</string>
+    <string name="km_picker_empty">Escribe un emoticono para guardarlo</string>
+    <string-array name="km_tools_category_names">
+        <item>Caritas</item>
+        <item>Personas</item>
+        <item>Corazones</item>
+        <item>Animales</item>
+        <item>Comida</item>
+        <item>Actividades</item>
+        <item>Viajes</item>
+        <item>Objetos</item>
+        <item>Banderas</item>
+        <item>Símbolos</item>
+        <item>Tonos de piel y pelo</item>
+    </string-array>
+</resources>

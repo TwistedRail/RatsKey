@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <theme
+        code="ice_cream"
+        label="Ice Cream">
+        <layout id="@layout/clean_input_view"/>
+        <drawable id="@drawable/ice_cream_keyboardbg"/>
+        <dotsweep id="@drawable/ice_cream_dotsweep"/>
+    </theme>
+</resources>

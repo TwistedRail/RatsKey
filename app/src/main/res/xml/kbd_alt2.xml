@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Keyboard xmlns:android="http://schemas.android.com/apk/res/android"
+    android:keyWidth="10%p"
+    android:keyHeight="@dimen/key_height"
+    android:horizontalGap="0px"
+    android:verticalGap="0px">
+    <Row android:rowEdgeFlags="top">
+        <Key
+            android:keyEdgeFlags="left"
+            android:keyLabel="`"/>
+        <Key android:keyLabel="~"/>
+        <Key android:keyLabel="✓"/>
+        <Key android:keyLabel="€"/>
+        <Key android:keyLabel="¥"/>
+        <Key android:keyLabel="£"/>
+        <Key android:keyLabel="√"/>
+        <Key android:keyLabel="_"/>
+        <Key android:keyLabel="{"/>
+        <Key
+            android:keyEdgeFlags="right"
+            android:keyLabel="}"/>
+    </Row>
+    <Row>
+        <Key
+            android:keyEdgeFlags="left"
+            android:keyLabel="¡"/>
+        <Key android:keyLabel="π"/>
+        <Key android:keyLabel="#"/>
+        <Key android:keyLabel="\\"/>
+        <Key android:keyLabel="|"/>
+        <Key android:keyLabel="^"/>
+        <Key android:keyLabel="«"/>
+        <Key android:keyLabel="»"/>
+        <Key android:keyLabel="["/>
+        <Key
+            android:keyEdgeFlags="right"
+            android:keyLabel="]"/>
+    </Row>
+    <Row>
+        <Key
+            android:keyEdgeFlags="left"
+            android:keyLabel="¿"/>
+        <Key android:keyLabel="²"/>
+        <Key android:keyLabel="½"/>
+        <Key android:keyLabel="÷"/>
+        <Key android:keyLabel="×"/>
+        <Key android:keyLabel="±"/>
+        <Key android:keyLabel="&lt;"/>
+        <Key android:keyLabel="&gt;"/>
+        <Key
+            android:keyWidth="20%p"
+            android:codes="-5"
+            android:keyEdgeFlags="right"
+            android:keyIcon="@drawable/sym_keyboard_delete"/>
+    </Row>
+    <Row android:rowEdgeFlags="bottom">
+        <Key
+            android:keyWidth="15%p"
+            android:codes="-6"
+            android:keyEdgeFlags="left"
+            android:isModifier="true"
+            android:isSticky="true"
+            android:keyLabel="ALT"/>
+        <Key
+            android:keyWidth="15%p"
+            android:codes="-2"
+            android:isModifier="true"
+            android:keyLabel="ABC"/>
+        <Key
+            android:keyWidth="20%p"
+            android:codes="-111"
+            android:keyLabel="←"/>
+        <Key
+            android:keyWidth="20%p"
+            android:codes="-112"
+            android:keyLabel="→"/>
+        <Key
+            android:keyWidth="10%p"
+            android:keyLabel="…"/>
+        <Key
+            android:keyWidth="20%p"
+            android:codes="10"
+            android:keyEdgeFlags="right"
+            android:keyIcon="@drawable/sym_keyboard_return"/>
+    </Row>
+</Keyboard>

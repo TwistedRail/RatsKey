@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <theme
+        code="purple"
+        label="Purple Jam">
+        <layout id="@layout/clean_input_view"/>
+        <drawable id="@drawable/purple_keyboardbg"/>
+        <dotsweep id="@drawable/purple_dotsweep"/>
+    </theme>
+</resources>

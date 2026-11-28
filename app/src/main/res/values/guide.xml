@@ -1,0 +1,9 @@
+<resources>
+    <string name="guide_swipes">Swipe typing</string>
+    <string name="guide_trace">Trace a word</string>
+    <string name="guide_trace_detail">Touch the first letter, slide through the remaining letters in order, then lift. Try sliding from M to E to type “me”.</string>
+    <string name="guide_two">Use two fingers</string>
+    <string name="guide_two_detail">Each finger can enter part of the same word. To try “make”, touch M with your right finger, touch A with your left, then slide to K and E in spelling order. Lift both fingers to finish.</string>
+    <string name="guide_suggest">Choose a suggestion</string>
+    <string name="guide_suggest_detail">Tap a word above the keys to replace the current suggestion, or press Space to continue.</string>
+</resources>

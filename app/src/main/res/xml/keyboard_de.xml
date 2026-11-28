@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <keyboard
+        code="de"
+        label="Deutsch"
+        length="100000"
+        size="1085869"
+        encoding="utf-8"
+        font="latin"
+        capitalization="true">
+        <qwerty id="@xml/kbd_qwertz_de"/>
+        <alpha id="@xml/kbd_qwertz_alpha"/>
+        <labels
+            go="Los"
+            next="Weiter"
+            send="Senden"
+            abc="ABC"/>
+        <dictionary id="@raw/de_100k"/>
+    </keyboard>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <keyboardlayout
+        code="qwertz"
+        label="QWERTZ">
+        <layout id="@xml/kbd_qwertz_all"/>
+        <alpha id="@xml/kbd_qwertz_alpha"/>
+    </keyboardlayout>
+</resources>

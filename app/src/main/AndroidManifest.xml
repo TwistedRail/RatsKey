@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.READ_USER_DICTIONARY"/>
+    <uses-permission android:name="android.permission.WRITE_USER_DICTIONARY"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <application
+        android:label="@string/ratskey_app_name"
+        android:icon="@drawable/icon">
+        <service
+            android:name="com.ratskey.keyboard.LatinIME"
+            android:exported="true"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method"/>
+        </service>
+        <activity android:name="com.ratskey.keyboard.CustomEmoteActivity"
+            android:exported="false" android:excludeFromRecents="true" android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize"/>
+        <activity
+            android:theme="@style/RatsKeySettingsTheme"
+            android:label="@string/ratskey_app_name"
+            android:name="com.ratskey.keyboard.SetupHelper"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity
+            android:theme="@style/RatsKeySettingsTheme"
+            android:label="@string/settings_title"
+            android:name="com.ratskey.keyboard.MainSettings"
+            android:exported="true"/>
+        <activity android:name="com.ratskey.keyboard.ThemeColorsActivity" android:theme="@style/RatsKeySettingsTheme" android:windowSoftInputMode="adjustResize" android:label="@string/theme_colors_title" android:exported="false"/>
+        <activity
+            android:theme="@style/RatsKeySettingsTheme"
+            android:label="@string/ime_lang"
+            android:name="com.ratskey.keyboard.LanguageSelector"/>
+        <activity
+            android:theme="@style/RatsKeySettingsTheme"
+            android:label="@string/ime_tutorial"
+            android:name="com.ratskey.keyboard.Tutorial"
+            android:exported="false"/>
+        <service android:name="com.google.android.voiceime.ServiceHelper"/>
+        <activity
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:name="com.google.android.voiceime.ActivityHelper"
+            android:finishOnTaskLaunch="true"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|navigation|keyboardHidden|keyboard"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
+    </application>
+</manifest>

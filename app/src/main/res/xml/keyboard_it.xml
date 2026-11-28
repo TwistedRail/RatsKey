@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <keyboard
+        code="it"
+        label="Italiano"
+        length="100000"
+        size="953452"
+        encoding="utf-8"
+        font="latin"
+        capitalization="true">
+        <qwerty id="@xml/kbd_qwerty_it"/>
+        <alpha id="@xml/kbd_qwerty_alpha"/>
+        <labels
+            go="Vai"
+            next="Avanti"
+            send="Invia"
+            abc="ABC"/>
+        <dictionary id="@raw/it_100k"/>
+        <prefix
+            match="a"
+            output="a "/>
+        <prefix
+            match="o"
+            output="o "/>
+        <prefix
+            match="i"
+            output="i "/>
+        <prefix
+            match="e"
+            output="e "/>
+        <prefix
+            match="è"
+            output="è "/>
+    </keyboard>
+</resources>

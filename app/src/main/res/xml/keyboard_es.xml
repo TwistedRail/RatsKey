@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <keyboard
+        code="es"
+        label="Español"
+        length="150000"
+        size="1401581"
+        encoding="utf-8"
+        font="latin"
+        capitalization="true">
+        <qwerty id="@xml/kbd_qwerty_es"/>
+        <alpha id="@xml/kbd_qwerty_alpha"/>
+        <labels
+            go="Ir"
+            next="Sig."
+            send="Enviar"
+            abc="ABC"/>
+        <dictionary id="@raw/es_150k"/>
+        <prefix
+            match="y"
+            output="y "/>
+        <prefix
+            match="a"
+            output="a "/>
+        <prefix
+            match="o"
+            output="o "/>
+        <prefix
+            match="u"
+            output="u "/>
+        <prefix
+            match="e"
+            output="e "/>
+    </keyboard>
+</resources>

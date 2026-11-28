@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picker_scroll_position">موضع التمرير</string>
+    <string name="km_tools_emoji">إيموجي</string>
+    <string name="km_tools_copy">نسخ</string>
+    <string name="km_tools_paste">لصق</string>
+    <string name="km_tools_back">العودة إلى لوحة المفاتيح</string>
+    <string name="km_tools_categories">اختيار فئة الإيموجي، الفئة الحالية %1$s</string>
+    <string name="km_picker_emotes">وجوه نصية</string>
+    <string name="km_picker_all">الكل</string>
+    <string name="km_picker_add">إضافة وجه نصي</string>
+    <string name="km_picker_hint">اكتب الوجه النصي</string>
+    <string name="km_picker_save">حفظ</string>
+    <string name="km_picker_empty">أدخل وجهاً نصياً لحفظه</string>
+    <string-array name="km_tools_category_names">
+        <item>وجوه</item>
+        <item>أشخاص</item>
+        <item>قلوب</item>
+        <item>حيوانات</item>
+        <item>طعام</item>
+        <item>أنشطة</item>
+        <item>سفر</item>
+        <item>أشياء</item>
+        <item>أعلام</item>
+        <item>رموز</item>
+        <item>درجات البشرة والشعر</item>
+    </string-array>
+    <string name="km_switch_language">تبديل اللغة</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="graphite_key_text">27dp</dimen>
+    <dimen name="graphite_key_label">18dp</dimen>
+</resources>

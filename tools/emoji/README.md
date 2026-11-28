@@ -1,0 +1,7 @@
+# Emoji catalog
+
+The offline picker includes all 3,963 fully qualified emoji sequences in Unicode Emoji 18.0 and its nine standalone skin-tone and hair components. Each tile inserts the listed sequence verbatim. Category and All views share the same data. The receiving app controls how the inserted sequence is displayed.
+
+To regenerate the catalog, download the [pinned Unicode data](https://www.unicode.org/Public/18.0.0/emoji/emoji-test.txt), then run `python3 tools/emoji/import_unicode.py path/to/emoji-test.txt` from the project root. The importer checks the upstream file hash.
+
+The picker bundles the [Noto Color Emoji font at commit 99701e0](https://github.com/googlefonts/noto-emoji/blob/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/fonts/NotoColorEmoji.ttf). Its SHA-256 is `15671215ab769fdc7162a045d56fd7d7e477c51b04e6b3c761d914d8fdd6cc44`. A HarfBuzz shaping check produced one non-missing glyph for every catalog entry. The Unicode and font licenses are packaged beside the catalog.

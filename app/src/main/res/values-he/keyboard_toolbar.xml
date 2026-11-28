@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picker_scroll_position">מיקום גלילה</string>
+    <string name="km_tools_emoji">אמוג׳י</string>
+    <string name="km_tools_copy">העתקה</string>
+    <string name="km_tools_paste">הדבקה</string>
+    <string name="km_tools_back">חזרה לכלי המקלדת</string>
+    <string name="km_tools_categories">בחירת קטגוריית אמוג׳י, כעת %1$s</string>
+    <string name="km_picker_emotes">סמלי טקסט</string>
+    <string name="km_picker_all">הכול</string>
+    <string name="km_picker_add">הוספת סמל טקסט</string>
+    <string name="km_picker_hint">הקלדת סמל טקסט</string>
+    <string name="km_picker_save">שמירה</string>
+    <string name="km_picker_empty">יש להזין סמל טקסט לשמירה</string>
+    <string-array name="km_tools_category_names">
+        <item>פרצופים</item>
+        <item>אנשים</item>
+        <item>לבבות</item>
+        <item>חיות</item>
+        <item>אוכל</item>
+        <item>פעילויות</item>
+        <item>נסיעות</item>
+        <item>חפצים</item>
+        <item>דגלים</item>
+        <item>סמלים</item>
+        <item>גווני עור ושיער</item>
+    </string-array>
+</resources>

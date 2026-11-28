@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <keyboard code="ar" label="العربية" length="48060" size="308417" encoding="utf-8"
+        font="default" rtl="true" latin="false" capitalization="false">
+        <qwerty id="@xml/kbd_qwerty_ar"/>
+        <alpha id="@xml/kbd_qwerty_alpha_ar"/>
+        <labels go="انتقال" next="التالي" send="إرسال" abc="أبج"/>
+        <dictionary id="@raw/ar_frequency"/>
+        <!-- ASCII trace token for each code point from U+0621 through U+0671.
+             Underscores occupy unmapped Unicode slots. -->
+        <map offset="1569" chars="xhhch5hf6je1povbzmsawq37uy______tr2glki45d______________________________________h"/>
+    </keyboard>
+</resources>

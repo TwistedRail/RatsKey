@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <keyboard
+        code="fr"
+        label="Français"
+        length="150000"
+        size="1380665"
+        encoding="utf-8"
+        font="latin"
+        capitalization="true">
+        <qwerty id="@xml/kbd_azerty_fr"/>
+        <alpha id="@xml/kbd_azerty_alpha"/>
+        <labels
+            go="Aller"
+            next="Suiv."
+            send="Envoyer"
+            abc="ABC"/>
+        <dictionary id="@raw/fr_150k"/>
+        <prefix
+            match="a"
+            output="a "/>
+        <prefix
+            match="à"
+            output="à "/>
+        <prefix
+            match="ô"
+            output="ô "/>
+        <prefix
+            match="y"
+            output="y "/>
+    </keyboard>
+</resources>

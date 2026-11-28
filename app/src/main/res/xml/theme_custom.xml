@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <theme code="custom" label="Custom">
+        <layout id="@layout/custom_input_view"/>
+        <drawable id="@color/graphite_deck"/>
+        <dotsweep id="@drawable/classic_dotsweep"/>
+    </theme>
+</resources>

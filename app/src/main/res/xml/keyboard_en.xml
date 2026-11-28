@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <keyboard
+        code="en"
+        label="English"
+        length="100000"
+        size="887335"
+        encoding="utf-8"
+        font="latin"
+        capitalization="true">
+        <qwerty id="@xml/kbd_qwerty"/>
+        <alpha id="@xml/kbd_qwerty_alpha"/>
+        <labels
+            go="Go"
+            next="Next"
+            send="Send"
+            abc="ABC"/>
+        <dictionary id="@raw/en_100k"/>
+        <prefix
+            match="a"
+            output="a "/>
+        <prefix
+            match="i"
+            output="I "/>
+        <nonletter
+            symbol="&apos;"
+            end="true"/>
+    </keyboard>
+</resources>

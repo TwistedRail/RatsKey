@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <keyboardlayout
+        code="dvorak"
+        label="Dvorak">
+        <layout id="@xml/kbd_dvorak"/>
+        <alpha id="@xml/kbd_dvorak_alpha"/>
+    </keyboardlayout>
+</resources>

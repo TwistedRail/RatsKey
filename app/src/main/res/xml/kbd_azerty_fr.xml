@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Keyboard xmlns:android="http://schemas.android.com/apk/res/android"
+    android:keyWidth="10%p"
+    android:keyHeight="@dimen/key_height"
+    android:horizontalGap="0px"
+    android:verticalGap="0px">
+    <Row android:rowEdgeFlags="top">
+        <Key
+            android:codes="97,224,226,228,230"
+            android:keyEdgeFlags="left"
+            android:keyLabel="a"/>
+        <Key android:keyLabel="z"/>
+        <Key
+            android:codes="101,232,233,234,235"
+            android:keyLabel="e"/>
+        <Key android:keyLabel="r"/>
+        <Key android:keyLabel="t"/>
+        <Key
+            android:codes="121,255"
+            android:keyLabel="y"/>
+        <Key
+            android:codes="117,249,251,252"
+            android:keyLabel="u"/>
+        <Key
+            android:codes="105,238,239"
+            android:keyLabel="i"/>
+        <Key
+            android:codes="111,244,339"
+            android:keyLabel="o"/>
+        <Key
+            android:keyEdgeFlags="right"
+            android:keyLabel="p"/>
+    </Row>
+    <Row>
+        <Key
+            android:keyEdgeFlags="left"
+            android:keyLabel="q"/>
+        <Key android:keyLabel="s"/>
+        <Key android:keyLabel="d"/>
+        <Key android:keyLabel="f"/>
+        <Key android:keyLabel="g"/>
+        <Key android:keyLabel="h"/>
+        <Key android:keyLabel="j"/>
+        <Key android:keyLabel="k"/>
+        <Key android:keyLabel="l"/>
+        <Key
+            android:keyEdgeFlags="right"
+            android:keyLabel="m"/>
+    </Row>
+    <Row>
+        <Key
+            android:codes="-120"
+            android:keyEdgeFlags="left"
+            android:keyIcon="@drawable/km_language_key"/>
+        <Key android:keyLabel="w"/>
+        <Key android:keyLabel="x"/>
+        <Key
+            android:codes="99,231"
+            android:keyLabel="c"/>
+        <Key android:keyLabel="v"/>
+        <Key android:keyLabel="b"/>
+        <Key android:keyLabel="n"/>
+        <Key android:keyLabel="&apos;"/>
+        <Key
+            android:keyWidth="20%p"
+            android:codes="-5"
+            android:keyEdgeFlags="right"
+            android:keyIcon="@drawable/sym_keyboard_delete"/>
+    </Row>
+    <Row android:rowEdgeFlags="bottom">
+        <Key
+            android:keyWidth="15%p"
+            android:codes="-1"
+            android:keyEdgeFlags="left"
+            android:isModifier="true"
+            android:isSticky="true"
+            android:keyIcon="@drawable/sym_keyboard_shift"/>
+        <Key
+            android:keyWidth="15%p"
+            android:codes="-2"
+            android:isModifier="true"
+            android:keyLabel="\?123"/>
+        <Key
+            android:keyWidth="40%p"
+            android:codes="32"
+            android:keyIcon="@drawable/sym_keyboard_space"/>
+        <Key
+            android:keyWidth="10%p"
+            android:keyLabel="."/>
+        <Key
+            android:keyWidth="20%p"
+            android:codes="10"
+            android:keyEdgeFlags="right"
+            android:keyIcon="@drawable/sym_keyboard_return"/>
+    </Row>
+</Keyboard>

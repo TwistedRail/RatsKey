@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <keyboard
+        code="hu"
+        label="Hungarian"
+        length="199999"
+        size="2197752"
+        encoding="utf-8"
+        font="latin"
+        capitalization="true">
+        <qwerty id="@xml/kbd_qwertz_hu"/>
+        <alpha id="@xml/kbd_qwertz_alpha"/>
+        <labels
+            go="Ugr."
+            next="Tov."
+            send="Küld"
+            abc="ABC"/>
+        <prefix
+            match="a"
+            output="a "/>
+        <prefix
+            match="o"
+            output="ő "/>
+    </keyboard>
+</resources>

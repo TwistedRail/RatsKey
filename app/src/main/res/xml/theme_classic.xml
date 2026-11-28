@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <theme
+        code="classic"
+        label="Classic">
+        <layout id="@layout/classic_input_view"/>
+        <drawable id="@drawable/classic_keyboardbg"/>
+        <dotsweep id="@drawable/classic_dotsweep"/>
+    </theme>
+</resources>

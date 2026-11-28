@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="keyboards">
+        <item>keyboard_fr</item>
+        <item>keyboard_de</item>
+        <item>keyboard_en</item>
+        <item>keyboard_es</item>
+        <item>keyboard_ar</item>
+        <item>keyboard_it</item>
+        <item>null</item>
+    </array>
+    <array name="layouts">
+        <item>layout_default</item>
+        <item>layout_qwerty</item>
+        <item>layout_qwertz</item>
+        <item>layout_dvorak</item>
+        <item>null</item>
+    </array>
+    <array name="themes">
+        <item>theme_graphite</item>
+        <item>theme_custom</item>
+        <item>theme_classic</item>
+        <item>theme_awareness</item>
+        <item>theme_ice_cream</item>
+        <item>theme_purple</item>
+        <item>null</item>
+    </array>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picker_scroll_position">Position de défilement</string>
+    <string name="km_tools_emoji">Emoji</string>
+    <string name="km_tools_copy">Copier</string>
+    <string name="km_tools_paste">Coller</string>
+    <string name="km_tools_back">Revenir aux outils du clavier</string>
+    <string name="km_tools_categories">Choisir une catégorie, actuellement %1$s</string>
+    <string name="km_picker_emotes">Émoticônes</string>
+    <string name="km_picker_all">Tous</string>
+    <string name="km_picker_add">Ajouter une émoticône</string>
+    <string name="km_picker_hint">Saisissez votre émoticône</string>
+    <string name="km_picker_save">Enregistrer</string>
+    <string name="km_picker_empty">Saisissez une émoticône à enregistrer</string>
+    <string-array name="km_tools_category_names">
+        <item>Visages</item>
+        <item>Personnes</item>
+        <item>Cœurs</item>
+        <item>Animaux</item>
+        <item>Nourriture</item>
+        <item>Activités</item>
+        <item>Voyages</item>
+        <item>Objets</item>
+        <item>Drapeaux</item>
+        <item>Symboles</item>
+        <item>Teints et cheveux</item>
+    </string-array>
+</resources>

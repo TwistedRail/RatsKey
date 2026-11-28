@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picker_scroll_position">Scroll position</string>
+    <string name="km_tools_emoji">Emoji</string>
+    <string name="km_tools_copy">Copy</string>
+    <string name="km_tools_paste">Paste</string>
+    <string name="km_tools_back">Back to keyboard tools</string>
+    <string name="km_tools_categories">Choose emoji category, currently %1$s</string>
+    <string name="km_picker_unicode" translatable="false">Unicode</string>
+    <string name="km_picker_emotes">Text emotes</string>
+    <string name="km_picker_all">All</string>
+    <string name="km_picker_add">Add custom emote</string>
+    <string name="km_picker_hint">Type your emote</string>
+    <string name="km_picker_save">Save</string>
+    <string name="km_picker_empty">Enter an emote to save</string>
+    <string-array name="km_tools_category_names">
+        <item>Smileys</item>
+        <item>People</item>
+        <item>Hearts</item>
+        <item>Animals</item>
+        <item>Food</item>
+        <item>Activities</item>
+        <item>Travel</item>
+        <item>Objects</item>
+        <item>Flags</item>
+        <item>Symbols</item>
+        <item>Skin tones and hair</item>
+    </string-array>
+    <string name="km_switch_language">Switch language</string>
+</resources>

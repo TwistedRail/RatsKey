@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="graphite_deck">#1B1D22</color>
+    <color name="graphite_key">#32353D</color>
+    <color name="graphite_label">#F7F8FB</color>
+    <color name="graphite_accent">#A9C7FF</color>
+    <dimen name="graphite_key_text">22dp</dimen>
+    <dimen name="graphite_key_label">14dp</dimen>
+</resources>

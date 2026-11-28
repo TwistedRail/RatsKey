@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ratskey_app_name" translatable="false">RatsKey</string>
+    <string name="select_text_to_copy">Select text to copy</string>
+    <string name="editor_action_unavailable">This editor could not complete that action</string>
+</resources>

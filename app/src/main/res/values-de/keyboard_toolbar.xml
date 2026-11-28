@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picker_scroll_position">Scrollposition</string>
+    <string name="km_tools_emoji">Emoji</string>
+    <string name="km_tools_copy">Kopieren</string>
+    <string name="km_tools_paste">Einfügen</string>
+    <string name="km_tools_back">Zurück zu den Tastaturwerkzeugen</string>
+    <string name="km_tools_categories">Emoji-Kategorie wählen, aktuell %1$s</string>
+    <string name="km_picker_emotes">Text-Emotes</string>
+    <string name="km_picker_all">Alle</string>
+    <string name="km_picker_add">Eigenes Emote hinzufügen</string>
+    <string name="km_picker_hint">Emote eingeben</string>
+    <string name="km_picker_save">Speichern</string>
+    <string name="km_picker_empty">Gib ein Emote zum Speichern ein</string>
+    <string-array name="km_tools_category_names">
+        <item>Smileys</item>
+        <item>Menschen</item>
+        <item>Herzen</item>
+        <item>Tiere</item>
+        <item>Essen</item>
+        <item>Aktivitäten</item>
+        <item>Reisen</item>
+        <item>Gegenstände</item>
+        <item>Flaggen</item>
+        <item>Symbole</item>
+        <item>Hauttöne und Haare</item>
+    </string-array>
+</resources>

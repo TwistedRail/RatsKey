@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <theme
+        code="awareness"
+        label="Awareness">
+        <layout id="@layout/clean_input_view"/>
+        <drawable id="@drawable/awareness_keyboardbg"/>
+        <dotsweep id="@drawable/awareness_dotsweep"/>
+    </theme>
+</resources>

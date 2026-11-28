@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="RatsKeySettingsTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/graphite_accent</item>
+        <item name="android:colorBackground">#13151A</item>
+        <item name="android:windowBackground">#13151A</item>
+        <item name="android:statusBarColor">#13151A</item>
+        <item name="android:navigationBarColor">#13151A</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <string name="theme_colors_title">Theme colors</string>
+    <string name="theme_color_deck_label">Keyboard background</string>
+    <string name="theme_color_key_label">Key faces</string>
+    <string name="theme_color_text_label">Letters and icons</string>
+    <string name="theme_color_accent_label">Accent</string>
+    <string name="theme_color_hex_label">Hex color</string>
+    <string name="theme_color_hex_error">Enter six hexadecimal digits, for example #31588B.</string>
+    <string name="theme_color_save_label">Save theme</string>
+    <string name="theme_color_preview_label">Keyboard preview</string>
+    <string name="theme_color_presets">Palette presets</string>
+    <string name="theme_preset_graphite">Graphite</string>
+    <string name="theme_preset_paper">Paper</string>
+    <string name="theme_preset_plum">Plum</string>
+    <string name="settings_appearance_group">Appearance</string>
+    <string name="settings_typing_group">Typing</string>
+    <string name="settings_feedback_group">Key feedback</string>
+    <string name="settings_input_group">Input</string>
+    <string name="settings_default_language">Default language</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_enabled_count">%1$d enabled</string>
+    <string name="settings_setup_group">Keyboard setup</string>
+    <string name="settings_setup_enable">Enable keyboard</string>
+    <string name="settings_setup_select">Choose input method</string>
+    <string name="settings_setup_settings">Keyboard settings</string>
+    <string name="settings_setup_finish">Done</string>
+    <item type="id" name="theme_color_preview"/>
+    <item type="id" name="theme_color_deck"/>
+    <item type="id" name="theme_color_key"/>
+    <item type="id" name="theme_color_text"/>
+    <item type="id" name="theme_color_accent"/>
+    <item type="id" name="theme_color_hex"/>
+    <item type="id" name="theme_color_save"/>
+    <string name="theme_color_outline_label">Key outlines</string>
+    <string name="theme_color_pressed_label">Pressed keys</string>
+    <string name="theme_color_modifier_label">Function keys</string>
+    <string name="theme_color_role">Edit color</string>
+    <string name="theme_color_custom">Custom</string>
+    <string name="theme_color_hue_label">Hue</string>
+    <string name="theme_color_sat_label">Saturation</string>
+    <string name="theme_color_value_label">Brightness</string>
+    <string name="theme_color_plane_label">Saturation and brightness</string>
+    <string name="theme_color_preset_tokyo" translatable="false">Tokyo Night</string>
+    <string name="theme_color_preset_hacker" translatable="false">Hacker Green</string>
+    <string name="theme_color_preset_gruvbox" translatable="false">Gruvbox</string>
+    <string name="theme_color_preset_emerald" translatable="false">Emerald</string>
+    <item type="id" name="theme_color_plane"/>
+    <item type="id" name="theme_color_hue"/>
+    <item type="id" name="theme_color_saturation"/>
+    <item type="id" name="theme_color_brightness"/>
+    <item type="id" name="theme_color_preset"/>
+    <item type="id" name="theme_color_role"/>
+    <item type="id" name="theme_color_exact"/>
+</resources>
