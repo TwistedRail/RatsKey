@@ -12,14 +12,16 @@ final class EmojiSearch {
     private final List<Row> rows = new ArrayList<>();
     private final EmojiVariants variants;
 
-    EmojiSearch(Map<String, String> names, Map<String, String> categories, EmojiVariants variants) {
+    EmojiSearch(Map<String, String> names, Map<String, String> categories, Map<String, String> annotations, EmojiVariants variants) {
         this.variants = variants;
         for (Map.Entry<String, String> entry : names.entrySet()) {
             String value = entry.getKey();
             String name = entry.getValue();
             String baseName = names.get(variants.base(value));
             String alias = ALIASES.get(baseName);
-            String keywords = name + " " + categories.get(value) + " " + (alias == null ? "" : alias);
+            String terms = annotations.get(value);
+            String keywords = name + " " + categories.get(value) + " " + (alias == null ? "" : alias)
+                    + " " + (terms == null ? "" : terms);
             StringBuilder code = new StringBuilder();
             for (int i = 0; i < value.length();) {
                 int cp = value.codePointAt(i);

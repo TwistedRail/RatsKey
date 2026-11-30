@@ -15,7 +15,10 @@ public class EmojiSearchTest {
         categories.put("👍", "People & Body");
         categories.put("👍🏽", "People & Body");
         categories.put("😀", "Smileys & Emotion");
-        EmojiSearch search = new EmojiSearch(names, categories, new EmojiVariants(names));
+        LinkedHashMap<String,String> keywords = new LinkedHashMap<>();
+        keywords.put("😀", "cheerful | grin");
+        EmojiSearch search = new EmojiSearch(names, categories, keywords, new EmojiVariants(names));
+        assertEquals(Arrays.asList("😀"), search.find("cheerful"));
         assertEquals(Arrays.asList("👍"), search.find("medium skin tone"));
         assertEquals(Arrays.asList("👍"), search.find("U+1F44D U+1F3FD"));
         assertEquals(Arrays.asList("👍"), search.find("approve"));
