@@ -852,7 +852,9 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     private void openPicker(boolean emotes) {
         if (mPicker == null) {
             mPicker = new KeyboardPicker(this, new KeyboardPicker.Actions() {
-                @Override public boolean onInsert(String text) { return insertPickerText(text); }
+                @Override public boolean onInsert(String text) {
+                    return mPicker != null && mPicker.isShown() && insertPickerText(text);
+                }
                 @Override public boolean canRecordEmojiRecent() {
                     return getCurrentInputEditorInfo() != null && !isPasswordField()
                             && EditorInputPolicy.allowsLearning(mImeOptions);
@@ -865,7 +867,8 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
                     int layout = (!mKeyboardConfig.latin || mLayoutConfig.layout <= 0)
                             ? mKeyboardConfig.qwerty : mLayoutConfig.layout;
                     new PickerQueryKeyboard(view, new LatinKeyboard(LatinIME.this, layout),
-                            new LatinKeyboard(LatinIME.this, R.xml.kbd_alt), append, delete, submit);
+                            new LatinKeyboard(LatinIME.this, R.xml.kbd_alt),
+                            new LatinKeyboard(LatinIME.this, R.xml.kbd_alt2), append, delete, submit);
                     return view;
                 }
                 @Override public void onAddEmote() {
