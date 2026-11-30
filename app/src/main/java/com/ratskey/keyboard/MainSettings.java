@@ -37,13 +37,14 @@ public class MainSettings extends Activity {
     private void render() {
         screen.body.removeAllViews();
         screen.section(R.string.settings_appearance_group);
-        List<String> themes = ThemeConfig.getThemes(this);
-        String[] themeLabels = labels(themes, true);
+        ThemeProfileStore profiles = new ThemeProfileStore(this);
         String current = ThemeConfig.getCurrentTheme(this);
-        screen.row(getText(R.string.settings_theme), themeLabels[themes.indexOf(current)], null,
-                () -> choose(themes, themeLabels, current, true)).setId(R.id.itemSettingsThemes);
-        screen.row(getText(R.string.theme_colors_title), null, null,
-                () -> startActivity(new Intent(this, ThemeColorsActivity.class)));
+        String active = profiles.activeLabel();
+        if (active == null) {
+            try { active = ThemeConfig.getTheme(this, current).label; } catch (Exception e) { active = current; }
+        }
+        screen.row(getText(R.string.theme_manager_title), active, null,
+                () -> startActivity(new Intent(this, ThemeManagerActivity.class))).setId(R.id.itemSettingsThemes);
 
         screen.section(R.string.settings_input_group);
         screen.row(getText(R.string.settings_languages),

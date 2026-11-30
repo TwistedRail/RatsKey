@@ -38,6 +38,8 @@ public final class ThemeColorsActivity extends Activity {
             {0xff0f2024, 0xff20363a, 0xffe0f3ec, 0xff71e3bc, 0xff385652, 0xff315a51, 0xff1c4641}
     };
 
+    private ThemeProfileStore profiles;
+    private String profileId;
     private SettingsScreen screen;
     private Preview preview;
     private TouchColorPicker picker;
@@ -50,7 +52,10 @@ public final class ThemeColorsActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        draft = KeyboardPalette.saved(this).colors();
+        profiles = new ThemeProfileStore(this);
+        profileId = getIntent().getStringExtra(ThemeProfileStore.EXTRA_PROFILE);
+        if (profileId == null || !profiles.ids().contains(profileId)) { finish(); return; }
+        draft = profiles.palette(profileId).colors();
         if (state != null) {
             int[] restored = state.getIntArray("draft");
             if (restored != null) System.arraycopy(restored, 0, draft, 0, Math.min(restored.length, draft.length));
@@ -80,7 +85,7 @@ public final class ThemeColorsActivity extends Activity {
         save.setTextColor(SettingsScreen.PAGE);
         save.setId(R.id.theme_color_save);
         save.setOnClickListener(v -> {
-            palette().save(this);
+            profiles.save(profileId, palette());
             finish();
         });
         actions.addView(save);
@@ -127,6 +132,11 @@ public final class ThemeColorsActivity extends Activity {
         presetValue = screen.text("", 16, SettingsScreen.ACCENT);
         screen.row(getText(R.string.theme_color_presets), null, withChevron(presetValue),
                 () -> choose(true)).setId(R.id.theme_color_preset);
+        screen.row("Reset to original", "Restore the profile’s original colors", null, () -> {
+            new AlertDialog.Builder(this).setTitle("Reset profile?").setPositiveButton("Reset", (d, w) -> {
+                draft = profiles.original(profileId).colors(); render();
+            }).setNegativeButton(android.R.string.cancel, null).show();
+        });
         screen.section(R.string.theme_color_role);
         roleSwatch = new View(this);
         roleSwatch.setLayoutParams(new LinearLayout.LayoutParams(screen.dp(36), screen.dp(28)));

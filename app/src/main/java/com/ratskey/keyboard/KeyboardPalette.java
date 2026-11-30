@@ -39,22 +39,27 @@ final class KeyboardPalette {
 
     static KeyboardPalette saved(Context c) {
         SharedPreferences p = c.getSharedPreferences(ThemeConfig.PREFERENCES_CURRENT_THEME, 0);
-        KeyboardPalette defaults = graphite(c);
-        if (!p.contains("palette_key")) return defaults;
-        int key = p.getInt("palette_key", defaults.key);
-        int accent = p.getInt("palette_accent", defaults.accent);
-        // v1 themes used an invisible edge and two blends; retain their appearance until edited.
-        return new KeyboardPalette(p.getInt("palette_deck", defaults.deck), key, p.getInt("palette_text", defaults.text),
-                accent, p.getInt("palette_outline", key), p.getInt("palette_pressed", blend(key, accent, .55f)),
-                p.getInt("palette_modifier", blend(key, accent, .18f)));
+        return read(p, "", graphite(c));
+    }
+
+    static KeyboardPalette read(SharedPreferences p, String prefix, KeyboardPalette defaults) {
+        if (!p.contains(prefix + "palette_key")) return defaults;
+        int key = p.getInt(prefix + "palette_key", defaults.key);
+        int accent = p.getInt(prefix + "palette_accent", defaults.accent);
+        return new KeyboardPalette(p.getInt(prefix + "palette_deck", defaults.deck), key, p.getInt(prefix + "palette_text", defaults.text),
+                accent, p.getInt(prefix + "palette_outline", key), p.getInt(prefix + "palette_pressed", blend(key, accent, .55f)),
+                p.getInt(prefix + "palette_modifier", blend(key, accent, .18f)));
+    }
+
+    void write(SharedPreferences.Editor edit, String prefix) {
+        edit.putInt(prefix + "palette_deck", deck).putInt(prefix + "palette_key", key).putInt(prefix + "palette_text", text)
+                .putInt(prefix + "palette_accent", accent).putInt(prefix + "palette_outline", outline)
+                .putInt(prefix + "palette_pressed", pressed).putInt(prefix + "palette_modifier", modifier);
     }
 
     void save(Context c) {
-        c.getSharedPreferences(ThemeConfig.PREFERENCES_CURRENT_THEME, 0).edit()
-                .putInt("palette_deck", deck).putInt("palette_key", key)
-                .putInt("palette_text", text).putInt("palette_accent", accent)
-                .putInt("palette_outline", outline).putInt("palette_pressed", pressed).putInt("palette_modifier", modifier)
-                .putString(ThemeConfig.PREFERENCES_CURRENT_THEME, CUSTOM).apply();
+        SharedPreferences.Editor edit = c.getSharedPreferences(ThemeConfig.PREFERENCES_CURRENT_THEME, 0).edit();
+        write(edit, ""); edit.putString(ThemeConfig.PREFERENCES_CURRENT_THEME, CUSTOM).apply();
     }
 
     static int blend(int from, int to, float amount) {

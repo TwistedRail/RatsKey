@@ -8,6 +8,9 @@
         <item name="android:navigationBarColor">#13151A</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+    <string name="theme_manager_title">Appearance &amp; themes</string>
+    <string name="theme_manager_builtin">Built-in themes</string>
+    <string name="theme_manager_profiles">Custom profiles</string>
     <string name="theme_colors_title">Theme colors</string>
     <string name="theme_color_deck_label">Keyboard background</string>
     <string name="theme_color_key_label">Key faces</string>
