@@ -35,6 +35,8 @@ final class UnicodePanel extends LinearLayout {
     private final KeyboardPalette palette;
     private final UnicodeGlyphs glyphs;
     private final KeyboardPicker.Actions actions;
+    interface EditingChanged { void update(boolean editing); }
+    private final EditingChanged editingChanged;
     private final ViewGroup.LayoutParams fill = new LayoutParams(-1, 0, 1);
     private UnicodeCatalog catalog;
     private CursorAdapter adapter;
@@ -49,10 +51,11 @@ final class UnicodePanel extends LinearLayout {
     private TextView message;
     private PopupMenu altMenu;
 
-    UnicodePanel(Context context, KeyboardPalette palette, KeyboardPicker.Actions actions) {
+    UnicodePanel(Context context, KeyboardPalette palette, KeyboardPicker.Actions actions, EditingChanged editingChanged) {
         super(context);
         this.palette = palette;
         this.actions = actions;
+        this.editingChanged = editingChanged;
         glyphs = new UnicodeGlyphs(context);
         setOrientation(VERTICAL);
         setBackgroundColor(palette.deck);
@@ -60,6 +63,7 @@ final class UnicodePanel extends LinearLayout {
 
     void browse() {
         editing = false;
+        editingChanged.update(false);
         clearViews();
         int request = generation;
         LinearLayout bar = bar();
@@ -233,6 +237,7 @@ final class UnicodePanel extends LinearLayout {
     private void edit() {
         draft = query;
         editing = true;
+        editingChanged.update(true);
         drawPad();
     }
 
@@ -251,6 +256,7 @@ final class UnicodePanel extends LinearLayout {
         Button clear = button("Clear", () -> { draft = ""; updateDraft(); });
         clear.setContentDescription("Clear search");
         bar.addView(clear);
+        bar.addView(button("Cancel", this::browse));
         Button search = button("Search", this::submit);
         bar.addView(search);
         addView(actions.createQueryKeyboard(this::append, this::delete, this::submit), fill);
@@ -292,7 +298,7 @@ final class UnicodePanel extends LinearLayout {
         removeAllViews();
     }
 
-    void release() { editing = false; clearViews(); }
+    void release() { editing = false; draft = ""; clearViews(); }
 
     private LinearLayout bar() {
         LinearLayout bar = new LinearLayout(getContext());

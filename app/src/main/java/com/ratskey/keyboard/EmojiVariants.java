@@ -27,14 +27,36 @@ final class EmojiVariants {
             String stem = SUFFIX.matcher(name).replaceFirst("");
             String base = name.equals(stem) ? value : byName.get(stem);
             if (base == null) base = value;
+            base = neutralBase(base, names, byName);
             baseByValue.put(value, base);
-            groups.computeIfAbsent(base, k -> new ArrayList<>()).add(value);
+            List<String> group = groups.get(base);
+            if (group == null) { group = new ArrayList<>(); groups.put(base, group); }
+            group.add(value);
         }
     }
 
+    private static String neutralBase(String value, Map<String, String> names, Map<String, String> byName) {
+        String name = names.get(value);
+        if (name == null || !(name.startsWith("man ") || name.startsWith("woman "))) return value;
+        String stem = name.substring(name.indexOf(' ') + 1);
+        String neutral = value.replace("\u200d\u2640\ufe0f", "").replace("\u200d\u2642\ufe0f", "");
+        if (neutral.equals(value) && (value.startsWith("👨\u200d") || value.startsWith("👩\u200d"))) {
+            neutral = "🧑" + value.substring(2);
+        }
+        if (neutral.equals(value)) return value;
+        for (String candidateName : new String[]{"person " + stem, stem}) {
+            String candidate = byName.get(candidateName);
+            if (candidate != null && candidate.replace("\ufe0f", "").equals(neutral.replace("\ufe0f", ""))) {
+                return candidate;
+            }
+        }
+        return value;
+    }
+
     List<String> bases() { return new ArrayList<>(groups.keySet()); }
-    String base(String value) { return baseByValue.getOrDefault(value, value); }
+    String base(String value) { String base = baseByValue.get(value); return base == null ? value : base; }
     List<String> of(String value) {
-        return groups.getOrDefault(base(value), Collections.singletonList(value));
+        List<String> group = groups.get(base(value));
+        return group == null ? Collections.singletonList(value) : Collections.unmodifiableList(group);
     }
 }

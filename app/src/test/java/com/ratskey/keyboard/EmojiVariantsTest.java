@@ -19,6 +19,35 @@ public class EmojiVariantsTest {
         assertEquals(Arrays.asList("👍", "👍🏽"), variants.of("👍"));
         assertEquals(Arrays.asList("🤝", "🫱🏻‍🫲🏿"), variants.of("🤝"));
     }
+    @Test public void groupsOnlyStructuralGenderVariants() {
+        LinkedHashMap<String,String> names = new LinkedHashMap<>();
+        names.put("🏃", "person running");
+        names.put("🏃‍♀️", "woman running");
+        names.put("🏃🏽‍♀️", "woman running: medium skin tone");
+        names.put("🧑‍⚕️", "health worker");
+        names.put("👨‍⚕️", "man health worker");
+        names.put("👨‍🍳", "man health worker impostor");
+        EmojiVariants variants = new EmojiVariants(names);
+        assertEquals(Arrays.asList("🏃", "🏃‍♀️", "🏃🏽‍♀️"), variants.of("🏃"));
+        assertEquals(Arrays.asList("🧑‍⚕️", "👨‍⚕️"), variants.of("🧑‍⚕️"));
+        assertEquals("👨‍🍳", variants.base("👨‍🍳"));
+    }
+    @Test public void everyPackagedEntryIsReachableExactlyOnce() throws Exception {
+        java.nio.file.Path file = java.nio.file.Paths.get("src/main/assets/emoji/catalog.tsv");
+        if (!java.nio.file.Files.exists(file)) file = java.nio.file.Paths.get("app/src/main/assets/emoji/catalog.tsv");
+        LinkedHashMap<String,String> names = new LinkedHashMap<>();
+        for (String line : java.nio.file.Files.readAllLines(file, java.nio.charset.StandardCharsets.UTF_8)) {
+            String[] fields = line.split("\t", 3);
+            names.put(fields[1], fields[2]);
+        }
+        EmojiVariants variants = new EmojiVariants(names);
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String base : variants.bases()) {
+            assertTrue(variants.of(base).contains(base));
+            for (String value : variants.of(base)) assertTrue(seen.add(value));
+        }
+        assertEquals(names.keySet(), seen);
+    }
     @Test public void keepsStandaloneModifiersAndUnmatchedVariants() {
         LinkedHashMap<String,String> names = new LinkedHashMap<>();
         names.put("🏽", "medium skin tone");

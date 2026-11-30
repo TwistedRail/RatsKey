@@ -892,6 +892,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     private boolean closePicker() {
         if (mPicker == null || mPicker.getVisibility() != View.VISIBLE) return false;
         mPicker.setVisibility(View.GONE);
+        mPicker.endSession();
         mTypingFace.setVisibility(View.VISIBLE);
         return true;
     }

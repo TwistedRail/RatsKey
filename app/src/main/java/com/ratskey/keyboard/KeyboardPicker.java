@@ -37,6 +37,7 @@ final class KeyboardPicker extends LinearLayout {
     private final KeyboardPalette palette;
     private final GridView grid;
     private final Button searchButton;
+    private final LinearLayout header;
     private final LinearLayout recentRow;
     private final EmojiRecents recents;
     private final android.content.SharedPreferences recentPrefs;
@@ -73,7 +74,7 @@ final class KeyboardPicker extends LinearLayout {
         setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
         setBackgroundColor(palette.deck);
         setPadding(dp(4), 0, dp(4), 0);
-        LinearLayout header = new LinearLayout(context);
+        header = new LinearLayout(context);
         header.setOrientation(HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         addView(header, new LayoutParams(LayoutParams.MATCH_PARENT, dp(48)));
@@ -161,10 +162,21 @@ final class KeyboardPicker extends LinearLayout {
         unicode = true;
         emotes = false;
         if (unicodePanel == null) {
-            unicodePanel = new UnicodePanel(getContext(), palette, actions);
+            unicodePanel = new UnicodePanel(getContext(), palette, actions, editing ->
+                    header.setVisibility(editing ? GONE : VISIBLE));
             addView(unicodePanel, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
         }
         refresh();
+    }
+
+    void endSession() {
+        if (categoryMenu != null) categoryMenu.dismiss();
+        if (variantMenu != null) variantMenu.dismiss();
+        if (unicodePanel != null) unicodePanel.release();
+        if (emojiQueryPanel != null) { removeView(emojiQueryPanel); emojiQueryPanel = null; }
+        emojiQuery = "";
+        emojiDraft = "";
+        header.setVisibility(VISIBLE);
     }
 
     boolean handleUnicodeKey(KeyEvent event) {
@@ -172,6 +184,7 @@ final class KeyboardPicker extends LinearLayout {
     }
 
     void refresh() {
+        header.setVisibility(VISIBLE);
         if (emojiQueryPanel != null) {
             removeView(emojiQueryPanel);
             emojiQueryPanel = null;
@@ -252,6 +265,7 @@ final class KeyboardPicker extends LinearLayout {
     private void editEmojiQuery() {
         if (emojiQueryPanel != null) return;
         emojiDraft = emojiQuery;
+        header.setVisibility(GONE);
         gridArea.setVisibility(GONE);
         searchButton.setVisibility(GONE);
         recentRow.setVisibility(GONE);
@@ -269,6 +283,8 @@ final class KeyboardPicker extends LinearLayout {
         Button clear = new Button(getContext()); clear.setText("Clear");
         clear.setOnClickListener(v -> { emojiDraft = ""; text.setText(emojiDraft); });
         bar.addView(clear);
+        Button cancel = new Button(getContext()); cancel.setText("Cancel");
+        cancel.setOnClickListener(v -> refresh()); bar.addView(cancel);
         Runnable submit = () -> { emojiQuery = emojiDraft.trim(); refresh(); };
         Button search = new Button(getContext()); search.setText("Search");
         search.setOnClickListener(v -> submit.run()); bar.addView(search);

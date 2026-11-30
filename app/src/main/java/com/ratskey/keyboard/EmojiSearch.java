@@ -18,7 +18,8 @@ final class EmojiSearch {
             String value = entry.getKey();
             String name = entry.getValue();
             String baseName = names.get(variants.base(value));
-            String keywords = name + " " + categories.get(value) + " " + ALIASES.getOrDefault(baseName, "");
+            String alias = ALIASES.get(baseName);
+            String keywords = name + " " + categories.get(value) + " " + (alias == null ? "" : alias);
             StringBuilder code = new StringBuilder();
             for (int i = 0; i < value.length();) {
                 int cp = value.codePointAt(i);
@@ -33,12 +34,13 @@ final class EmojiSearch {
     List<String> find(String query) {
         String normalized = query.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
         String code = normalized.replace("u+", "").replace("0x", "");
+        String[] words = normalized.split(" ");
         LinkedHashSet<String> found = new LinkedHashSet<>();
         for (Row row : rows) {
             boolean match = row.value.equals(query) || row.code.equals(code);
             if (!match) {
                 match = true;
-                for (String word : normalized.split(" ")) {
+                for (String word : words) {
                     if (!row.keywords.contains(word)) { match = false; break; }
                 }
             }
