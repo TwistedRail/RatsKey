@@ -44,9 +44,24 @@ public class EmojiVariantsTest {
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (String base : variants.bases()) {
             assertTrue(variants.of(base).contains(base));
+            if (base.codePointCount(0, base.length()) > 1) {
+                assertFalse("Tone variant exposed in grid: " + names.get(base),
+                        base.codePoints().anyMatch(cp -> cp >= 0x1f3fb && cp <= 0x1f3ff));
+            }
             for (String value : variants.of(base)) assertTrue(seen.add(value));
         }
         assertEquals(names.keySet(), seen);
+    }
+    @Test public void mixedToneCouplesAndKissesShareOneBaseTile() {
+        LinkedHashMap<String,String> names = new LinkedHashMap<>();
+        names.put("💑", "couple with heart");
+        names.put("👩🏻‍❤️‍👩🏿", "couple with heart: woman, woman, light skin tone, dark skin tone");
+        names.put("💏", "kiss");
+        names.put("🧑🏽‍❤️‍💋‍🧑🏼", "kiss: person, person, medium skin tone, medium-light skin tone");
+        EmojiVariants variants = new EmojiVariants(names);
+        assertEquals(Arrays.asList("💑", "💏"), variants.bases());
+        assertEquals(Arrays.asList("💑", "👩🏻‍❤️‍👩🏿"), variants.of("💑"));
+        assertEquals(Arrays.asList("💏", "🧑🏽‍❤️‍💋‍🧑🏼"), variants.of("💏"));
     }
     @Test public void keepsStandaloneModifiersAndUnmatchedVariants() {
         LinkedHashMap<String,String> names = new LinkedHashMap<>();
