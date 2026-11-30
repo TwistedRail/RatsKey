@@ -100,6 +100,9 @@ final class KeyboardPicker extends LinearLayout {
 
         searchButton = tab(R.string.km_tools_emoji);
         searchButton.setText("Search emoji");
+        searchButton.setBackgroundTintList(null);
+        searchButton.setBackground(surface(palette.key));
+        searchButton.setTextColor(palette.accent);
         searchButton.setOnClickListener(v -> editEmojiQuery());
         addView(searchButton, new LayoutParams(-1, dp(36)));
         recentRow = new LinearLayout(context);
@@ -114,26 +117,28 @@ final class KeyboardPicker extends LinearLayout {
         grid.setVerticalSpacing(dp(3));
         grid.setOnItemClickListener((parent, item, position, id) ->
                 select((String) parent.getItemAtPosition(position), !emotes));
-        grid.setOnItemLongClickListener((parent, item, position, id) -> {
-            if (emotes) return false;
-            List<String> variants = catalog.variants.of((String) parent.getItemAtPosition(position));
-            if (variants.size() < 2) return false;
-            variantMenu = new PopupMenu(getContext(), item);
-            for (int i = 0; i < variants.size(); i++) {
-                String value = variants.get(i);
-                variantMenu.getMenu().add(0, i, i, value + "  " + catalog.names.get(value));
-            }
-            variantMenu.setOnMenuItemClickListener(option -> {
-                select(variants.get(option.getItemId()), true);
-                return true;
-            });
-            variantMenu.setOnDismissListener(menu -> variantMenu = null);
-            variantMenu.show();
-            return true;
-        });
+        grid.setOnItemLongClickListener((parent, item, position, id) -> !emotes &&
+                showVariants(item, (String) parent.getItemAtPosition(position)));
         gridArea = PickerScrollBar.beside(grid, palette);
         addView(gridArea, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
         refresh();
+    }
+
+    private boolean showVariants(View anchor, String base) {
+        List<String> variants = catalog.variants.of(base);
+        if (variants.size() < 2) return false;
+        variantMenu = new PopupMenu(getContext(), anchor);
+        for (int i = 0; i < variants.size(); i++) {
+            String value = variants.get(i);
+            variantMenu.getMenu().add(0, i, i, value + "  " + catalog.names.get(value));
+        }
+        variantMenu.setOnMenuItemClickListener(option -> {
+            select(variants.get(option.getItemId()), true);
+            return true;
+        });
+        variantMenu.setOnDismissListener(menu -> variantMenu = null);
+        variantMenu.show();
+        return true;
     }
 
     private void readLegacyEmotes(int layout) {
@@ -172,7 +177,7 @@ final class KeyboardPicker extends LinearLayout {
     void endSession() {
         if (categoryMenu != null) categoryMenu.dismiss();
         if (variantMenu != null) variantMenu.dismiss();
-        if (unicodePanel != null) unicodePanel.release();
+        if (unicodePanel != null) unicodePanel.endSession();
         if (emojiQueryPanel != null) { removeView(emojiQueryPanel); emojiQueryPanel = null; }
         emojiQuery = "";
         emojiDraft = "";
@@ -237,7 +242,7 @@ final class KeyboardPicker extends LinearLayout {
 
     private void refreshRecents() {
         recentRow.removeAllViews();
-        boolean show = !emotes && !unicode && actions.canRecordEmojiRecent() && !recents.values().isEmpty();
+        boolean show = emojiQueryPanel == null && !emotes && !unicode && actions.canRecordEmojiRecent() && !recents.values().isEmpty();
         recentRow.setVisibility(show ? VISIBLE : GONE);
         if (!show) return;
         Button clear = new Button(getContext());
@@ -272,29 +277,29 @@ final class KeyboardPicker extends LinearLayout {
         emojiQueryPanel = new LinearLayout(getContext());
         emojiQueryPanel.setOrientation(VERTICAL);
         addView(emojiQueryPanel, new LayoutParams(-1, 0, 1));
-        LinearLayout bar = new LinearLayout(getContext());
-        emojiQueryPanel.addView(bar, new LayoutParams(-1, dp(38)));
-        TextView text = new TextView(getContext());
-        text.setTextColor(palette.text);
-        text.setSingleLine(true);
-        text.setHint("Emoji name or code point");
-        text.setText(emojiDraft);
-        bar.addView(text, new LayoutParams(0, -1, 1));
-        Button clear = new Button(getContext()); clear.setText("Clear");
-        clear.setOnClickListener(v -> { emojiDraft = ""; text.setText(emojiDraft); });
-        bar.addView(clear);
-        Button cancel = new Button(getContext()); cancel.setText("Cancel");
-        cancel.setOnClickListener(v -> refresh()); bar.addView(cancel);
+        PickerSearchBar bar = new PickerSearchBar(getContext(), palette, "Emoji search", actions::onClose);
+        emojiQueryPanel.addView(bar, new LayoutParams(-1, dp(48)));
+        Runnable update = () -> {
+            bar.query(emojiDraft);
+            bar.clearResults();
+            if (emojiDraft.trim().isEmpty()) return;
+            List<String> matches = catalog.search.find(emojiDraft);
+            for (int i = 0; i < Math.min(80, matches.size()); i++) {
+                String value = matches.get(i);
+                TextView tile = bar.result(value, catalog.names.get(value), () -> select(value, true));
+                tile.setTypeface(catalog.font);
+                tile.setOnLongClickListener(v -> showVariants(v, value));
+            }
+        };
         Runnable submit = () -> { emojiQuery = emojiDraft.trim(); refresh(); };
-        Button search = new Button(getContext()); search.setText("Search");
-        search.setOnClickListener(v -> submit.run()); bar.addView(search);
         View keys = actions.createQueryKeyboard(value -> {
             if (emojiDraft.length() + value.length() <= 96) emojiDraft += value;
-            text.setText(emojiDraft);
+            update.run();
         }, () -> {
             if (!emojiDraft.isEmpty()) emojiDraft = emojiDraft.substring(0, emojiDraft.offsetByCodePoints(emojiDraft.length(), -1));
-            text.setText(emojiDraft);
+            update.run();
         }, submit);
+        update.run();
         emojiQueryPanel.addView(keys, new LayoutParams(-1, 0, 1));
     }
 

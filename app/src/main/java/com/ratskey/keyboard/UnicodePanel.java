@@ -46,7 +46,8 @@ final class UnicodePanel extends LinearLayout {
     private String draft = "";
     private boolean editing;
     private int generation;
-    private TextView draftView;
+    private PickerSearchBar queryBar;
+    private int previewGeneration;
     private GridView grid;
     private TextView message;
     private PopupMenu altMenu;
@@ -243,22 +244,9 @@ final class UnicodePanel extends LinearLayout {
 
     private void drawPad() {
         clearViews();
-        LinearLayout bar = bar();
-        draftView = label("", 14);
-        draftView.setSingleLine(true);
-        draftView.setGravity(Gravity.CENTER_VERTICAL);
-        draftView.setEllipsize(TextUtils.TruncateAt.START);
-        draftView.setHint("Name, U+, Alt+ or \\LaTeX");
-        draftView.setHintTextColor(palette.accent);
-        draftView.setContentDescription("Unicode search query");
-        bar.addView(draftView, weight());
-        draftView.setText(draft);
-        Button clear = button("Clear", () -> { draft = ""; updateDraft(); });
-        clear.setContentDescription("Clear search");
-        bar.addView(clear);
-        bar.addView(button("Cancel", this::browse));
-        Button search = button("Search", this::submit);
-        bar.addView(search);
+        queryBar = new PickerSearchBar(getContext(), palette, "Unicode search", actions::onClose);
+        addView(queryBar, new LayoutParams(-1, dp(48)));
+        updateDraft();
         addView(actions.createQueryKeyboard(this::append, this::delete, this::submit), fill);
     }
 
@@ -268,7 +256,33 @@ final class UnicodePanel extends LinearLayout {
         updateDraft();
     }
 
-    private void updateDraft() { draftView.setText(draft); }
+    private void updateDraft() {
+        PickerSearchBar target = queryBar;
+        if (target == null) return;
+        target.query(draft);
+        target.clearResults();
+        int request = ++previewGeneration;
+        String text = draft.trim();
+        if (text.isEmpty()) return;
+        int viewGeneration = generation;
+        String group = filter;
+        WORKER.execute(() -> {
+            List<Integer> matches = new ArrayList<>();
+            try {
+                UnicodeCatalog data = UnicodeCatalog.open(getContext().getApplicationContext());
+                try (Cursor rows = data.find(text, group)) {
+                    while (matches.size() < 80 && rows.moveToNext()) matches.add(rows.getInt(0));
+                }
+                main.post(() -> {
+                    if (!editing || request != previewGeneration || viewGeneration != generation) return;
+                    for (int cp : matches) {
+                        TextView tile = target.result(new String(Character.toChars(cp)), UnicodeCatalog.code(cp), () -> insert(cp));
+                        glyphs.bind(tile, cp, 24);
+                    }
+                });
+            } catch (Exception error) { android.util.Log.e("RatsKeyUnicode", "Cannot load search preview", error); }
+        });
+    }
 
     private void delete() {
         if (!draft.isEmpty()) draft = draft.substring(0, draft.offsetByCodePoints(draft.length(), -1));
@@ -293,12 +307,15 @@ final class UnicodePanel extends LinearLayout {
 
     private void clearViews() {
         generation++;
+        previewGeneration++;
+        queryBar = null;
         if (altMenu != null) altMenu.dismiss();
         if (adapter != null) { adapter.changeCursor(null); adapter = null; }
         removeAllViews();
     }
 
     void release() { editing = false; draft = ""; clearViews(); }
+    void endSession() { query = ""; release(); }
 
     private LinearLayout bar() {
         LinearLayout bar = new LinearLayout(getContext());
