@@ -431,7 +431,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     private void setDrawTip() {
         if (this.mKeyboardView != null) {
             int code = getTipIndex() < this.mTipKeyCodes.length ? this.mTipKeyCodes[getTipIndex()] : 0;
-            this.mKeyboardView.setDrawTip(this.mTipView, code);
+            this.mKeyboardView.setDrawTip(isPasswordField() ? null : this.mTipView, code);
         }
     }
 
@@ -554,7 +554,11 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
 
     @Override // android.inputmethodservice.InputMethodService
     public void onStartInput(EditorInfo attribute, boolean restarting) {
+        boolean previousPassword = isPasswordField();
         super.onStartInput(attribute, restarting);
+        if (previousPassword || EditorInputPolicy.isPassword(attribute.inputType)) {
+            clearSensitiveEditorState();
+        }
         closePicker();
         if (this.mThemeConfig != null) {
             String currentTheme = ThemeConfig.getCurrentTheme(this);
@@ -578,7 +582,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
             this.mExpectUpdate.clear();
         }
         this.mImeOptions = attribute.imeOptions;
-        if (this.mInputType != attribute.inputType) {
+        if (this.mInputType != attribute.inputType || previousPassword) {
             this.mInputType = attribute.inputType;
             this.mEmoticons = false;
             this.mEmoAlt = false;
@@ -587,6 +591,51 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
             this.mShift = Toggle.OFF;
             setKeyboard();
         }
+    }
+
+    // Discard old editor bookkeeping without writing to the newly focused editor.
+    private void clearSensitiveEditorState() {
+        mHandler.removeCallbacksAndMessages(null);
+        mStartCounter++;
+        mPrimaryCodeCounter++;
+        mPressCounter++;
+        mPrimaryCodeTime = 0;
+        mLastPrimaryCode = NULL;
+        mIgnoreNextCode = NULL;
+        mOnKeyTime = 0;
+        mOnKeyPrev = 0;
+        mKeyCodes = null;
+        mKeyCodesCapital = false;
+        mPointerIds.clear();
+        mModifierCodes.clear();
+        mModifierPointerId = -1;
+        mRevertModifiers = false;
+        mEndInModifier = false;
+        mTraces.clear();
+        mEvaluations.clear();
+        mExpectUpdate.clear();
+        mComposingDone = false;
+        clearComposingBuffer();
+        mAllowEnd = false;
+        mResetCandidates = false;
+        mShift = Toggle.OFF;
+        resetAutoFlags();
+        resetCandidates();
+        cancelSpaceHold();
+        releaseLanguageKey();
+        if (mArabicPopup != null) mArabicPopup.cancel();
+        if (mKeyboardView != null) {
+            mKeyboardView.removeCallbacks(openShiftMenu);
+            mKeyboardView.closing();
+            mKeyboardView.updateKeys(true);
+            mKeyboardView.setDrawDotSweep(-1);
+        }
+        shiftBeforeHold = null;
+        languageTouch = false;
+    }
+
+    private boolean isPasswordField() {
+        return EditorInputPolicy.isPassword(mInputType);
     }
 
     private void resetAutoFlags() {
@@ -689,11 +738,13 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     private CharSequence getTextBeforeCursor(int length) {
+        if (isPasswordField()) return "";
         CharSequence cs;
         return (IC() == null || (cs = IC().getTextBeforeCursor(length, 0)) == null) ? new StringBuffer() : cs;
     }
 
     private CharSequence getTextAfterCursor(int length) {
+        if (isPasswordField()) return "";
         CharSequence cs;
         return (IC() == null || (cs = IC().getTextAfterCursor(length, 0)) == null) ? new StringBuffer() : cs;
     }
@@ -854,6 +905,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     private void copySelection() {
+        if (isPasswordField()) return;
         InputConnection editor = IC();
         if (editor == null) return;
         if (mNewSelStart == mNewSelEnd && android.text.TextUtils.isEmpty(editor.getSelectedText(0))) {
@@ -942,6 +994,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     public void onClickCandidate(View v) {
+        if (isPasswordField()) return;
         LinearLayout layout = (LinearLayout) v;
         TextView textview = (TextView) layout.getChildAt(0);
         CharSequence text = textview.getText();
@@ -965,6 +1018,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     public void onClickNewWord(View v) {
+        if (isPasswordField()) return;
         Evaluation e = this.mEvaluation;
         if (e != null && e.typedWord != null && e.typedWord.length() != 0) {
             if (!e.isTypedEndNonLetter() || e.accountsForNonLetter(e.text)) {
@@ -975,7 +1029,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
                 IC().setComposingRegion(e.start, e.start + e.typedWord.length());
             }
             triggerRevertModifiers();
-            if (e.isNewWord()) {
+            if (e.isNewWord() && EditorInputPolicy.allowsLearning(mImeOptions)) {
                 showAddWordMessage();
             } else {
                 finishComposing();
@@ -993,6 +1047,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     public void onClickSaveWord(View v) {
+        if (isPasswordField() || !EditorInputPolicy.allowsLearning(mImeOptions)) return;
         if (this.mEvaluation != null && this.mEvaluation.isNewWord()) {
             this.mEngine.addWord(this, this.mKeyboardConfig, shift(this.mEvaluation.typedWord));
             finishComposing();
@@ -1014,6 +1069,13 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     @Override // android.inputmethodservice.InputMethodService
     public void onStartInputView(EditorInfo attribute, boolean restarting) {
         super.onStartInputView(attribute, restarting);
+        if (isPasswordField()) {
+            syncSelection(attribute.initialSelStart, attribute.initialSelEnd);
+            startView();
+            setShiftState(mShift);
+            setDrawTip();
+            return;
+        }
         if (this.mVoiceRecognitionTrigger != null) {
             this.mVoiceRecognitionTrigger.onStartInputView();
         }
@@ -1065,6 +1127,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     public void findEvaluation0(int counter) {
+        if (isPasswordField()) return;
         if (counter == this.mStartCounter) {
             if (this.mIsKingSoft && !this.mAllowEnd) {
                 resetCombo();
@@ -1123,6 +1186,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
 
     @Override // android.inputmethodservice.InputMethodService
     public void onFinishInput() {
+        if (isPasswordField()) clearSensitiveEditorState();
         mUnicodeSearchKeys.clear();
         super.onFinishInput();
     }
@@ -1135,6 +1199,11 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     @Override // android.inputmethodservice.InputMethodService
     public void onUpdateSelection(int oldSelStart, int oldSelEnd, int newSelStart, int newSelEnd, int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
+        if (isPasswordField()) {
+            syncSelection(newSelStart, newSelEnd);
+            mExpectUpdate.clear();
+            return;
+        }
         if (this.mKeyboardView != null) {
             if (this.mIsKingSoft) {
                 newSelStart = newSelEnd;
@@ -1197,6 +1266,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     private boolean findEvaluation(int newSelEnd, int candidatesStart, int candidatesEnd, boolean allowEnd) {
+        if (isPasswordField()) return false;
         int offset = allowEnd ? 1 : 0;
         for (Evaluation e : this.mEvaluations) {
             if (newSelEnd > e.start && newSelEnd - offset < e.end) {
@@ -1236,7 +1306,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
 
     @Override // android.inputmethodservice.InputMethodService
     public boolean onEvaluateFullscreenMode() {
-        return super.onEvaluateFullscreenMode() && getResources().getBoolean(R.bool.fullscreen);
+        return !isPasswordField() && super.onEvaluateFullscreenMode() && getResources().getBoolean(R.bool.fullscreen);
     }
 
     @Override // android.inputmethodservice.InputMethodService, android.view.KeyEvent.Callback
@@ -1286,6 +1356,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
             resetAutoFlags();
             return;
         }
+        if (isPasswordField() && primaryCode != -5) return;
         if (primaryCode == this.mLastPrimaryCode) {
             if (primaryCode == -5) {
                 this.mRepeatCounter = 0;
@@ -1304,6 +1375,13 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
             if (primaryCode == -111 || primaryCode == -112) {
                 onKey(primaryCode, null);
                 this.mHandler.sendRepeatKey(primaryCode, this.mPrimaryCodeCounter, 50L);
+                return;
+            }
+            if (isPasswordField()) {
+                if (primaryCode == -5) {
+                    onKey(primaryCode, null);
+                    mHandler.sendRepeatKey(primaryCode, mPrimaryCodeCounter, 50L);
+                }
                 return;
             }
             Trace t = getPrimaryTrace();
@@ -1397,6 +1475,10 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
 
     private void insertArabicAlternate(String text) {
         if (getCurrentInputConnection() == null) return;
+        if (isPasswordField()) {
+            IC().commitText(text, 1);
+            return;
+        }
         if (isComposingDone()) finishComposing();
         long time = android.os.SystemClock.uptimeMillis();
         for (int i = 0; i < text.length(); i++) {
@@ -1697,6 +1779,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
             return;
         }
         this.mIgnoreNextCode = NULL;
+        if (isPasswordField() && handlePasswordKey(primaryCode)) return;
         if (!isSweep()) {
             boolean showKeyCodes = Character.isLetter(primaryCode) && keyCodes != null && keyCodes.length > 1 && keyCodes[1] != -1;
             if (this.mPointerIds.size() == 0 && primaryCode != -5 && primaryCode != -1 && !showKeyCodes) {
@@ -1826,6 +1909,34 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
         }
     }
 
+    // Explicit key input only: no word composition, correction or automatic spacing.
+    private boolean handlePasswordKey(int code) {
+        InputConnection editor = IC();
+        if (code == -1 || code == -2 || code == -6 || code == -120) return false;
+        if (editor == null) return true;
+        switch (code) {
+            case -5: sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL); return true;
+            case -111: sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT); return true;
+            case -112: sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT); return true;
+            case 10:
+                if (!handleEnter()) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
+                return true;
+            default:
+                if (code >= 0 && Character.isValidCodePoint(code)) {
+                    int value = mShift == Toggle.OFF ? code : Character.toUpperCase(code);
+                    if (mKeyboardConfig.rtl && value <= Character.MAX_VALUE) {
+                        value = Utils.flipRtlSymbols((char) value);
+                    }
+                    editor.commitText(new String(Character.toChars(value)), 1);
+                    triggerRevertModifiers();
+                } else if (isEmoticon(code)) {
+                    Keyboard.Key key = getKey(code);
+                    if (key != null && key.label != null) editor.commitText(key.label, 1);
+                }
+                return true;
+        }
+    }
+
     private void sendLabel(int code) {
         Keyboard.Key k = getKey(code);
         if (k != null && k.label != null) {
@@ -1844,6 +1955,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
 
     /* JADX INFO: Access modifiers changed from: private */
     public void replaceDoubleSpace() {
+        if (isPasswordField()) return;
         CharSequence dotspace = getTextBeforeCursor(3);
         if (dotspace.length() == 3 && dotspace.charAt(2) == ' ' && dotspace.charAt(1) == ' ' && Character.isLetterOrDigit(dotspace.charAt(0))) {
             IC().deleteSurroundingText(2, 0);
@@ -2087,6 +2199,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
 
     @Override // android.inputmethodservice.KeyboardView.OnKeyboardActionListener
     public void onText(CharSequence text) {
+        if (isPasswordField() && text != null && IC() != null) IC().commitText(text, 1);
     }
 
     @Override // android.inputmethodservice.KeyboardView.OnKeyboardActionListener
@@ -2210,6 +2323,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     private boolean isSweepFunction(int primaryCode) {
+        if (isPasswordField()) return false;
         switch (primaryCode) {
             case -5:
             case 10:
@@ -2255,6 +2369,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
         } else if (action != 2 && this.mLastPrimaryCode != NULL) {
             this.mHandler.sendResetLastPrimaryCode();
         }
+        if (isPasswordField()) return false;
         if (action == 0 && isComposingDone() && this.mLastPrimaryCode != -111 && this.mLastPrimaryCode != -112) {
             resetTraces();
             if (this.mLastPrimaryCode != -1) {
@@ -2473,6 +2588,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     @Override // android.inputmethodservice.InputMethodService
     public void onDisplayCompletions(CompletionInfo[] completions) {
         super.onDisplayCompletions(completions);
+        if (isPasswordField()) return;
         if (completions != null && completions.length != 0 && completions[0] != null && completions[0].getText() != null && completions[0].getText().length() != 0 && isFullscreenMode() && this.mComposingText.length() != 0) {
             Evaluation e = new Evaluation(null);
             e.text = completions[0].getText().toString();
@@ -2487,6 +2603,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     private Evaluation evaluateTyped(int start, String word, String prefix) {
+        if (isPasswordField()) return null;
         Evaluation evaluation = null;
         if (word == null || word.length() == 0) {
             return null;
@@ -2559,6 +2676,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     public void evaluateTraces() {
+        if (isPasswordField()) return;
         char c;
         for (Trace t : this.mTraces) {
             if (!t.ended()) {
@@ -2686,6 +2804,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     private boolean isSweep() {
+        if (isPasswordField()) return false;
         for (Trace trace : this.mTraces) {
             if (!trace.invalidated() && trace.isSweep() && (trace.ended() || this.mModifierPointerId == -1 || getTraceById(this.mModifierPointerId) != trace)) {
                 return true;
@@ -2738,6 +2857,10 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
 
     private void sendLiteralChar(char c) {
         if (getCurrentInputConnection() != null) {
+            if (isPasswordField()) {
+                sendNonComposing(c);
+                return;
+            }
             setCompoundMode(false);
             if (!isComposing()) {
                 if (this.mInjectSpace && Character.isLetterOrDigit(c)) {
@@ -3010,6 +3133,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     private void showCandidatesView(boolean show) {
+        if (isPasswordField()) show = false;
         mCandidatesShown = show;
         if (mCandidatesView != null) {
             mCandidatesView.setVisibility(show ? View.VISIBLE : View.GONE);
@@ -3047,6 +3171,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     private void showCandidates(Evaluation e, boolean force) {
+        if (isPasswordField()) return;
         if (this.mCandidatesView != null) {
             HorizontalScrollView scroll = (HorizontalScrollView) this.mCandidatesView.findViewById(R.id.scroll_view);
             scroll.scrollTo(0, 0);
@@ -3112,6 +3237,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
 
     /* JADX INFO: Access modifiers changed from: private */
     public void showKeyCodes(int counter) {
+        if (isPasswordField()) return;
         if (this.mCandidatesView != null && this.mKeyCodes != null && this.mPressCounter == counter && !this.mComposingDone) {
             LinearLayout layout = (LinearLayout) this.mCandidatesView.findViewById(R.id.new_word);
             layout.setVisibility(View.GONE);
@@ -3238,6 +3364,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     private boolean mayCompose() {
+        if (isPasswordField()) return false;
         if (this.mIsCompatible) {
             return isSwipeKeyboardActive() || (this.mInputType & MAX_GETTEXT_LENGTH) > 0;
         }
@@ -3256,6 +3383,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     }
 
     private boolean supportsSwipeInput() {
+        if (isPasswordField()) return false;
         switch (this.mInputType & 4080) {
             case 32:
             case 128:
