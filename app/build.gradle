@@ -13,8 +13,8 @@ android {
         applicationId 'com.ratskey.keyboard'
         minSdk 23
         targetSdk 35
-        versionCode 48
-        versionName '2.29.4'
+        versionCode 49
+        versionName '2.30.0'
     }
     buildTypes {
         debug {
