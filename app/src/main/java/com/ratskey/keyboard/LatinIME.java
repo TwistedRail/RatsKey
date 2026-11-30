@@ -854,6 +854,16 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
             mPicker = new KeyboardPicker(this, new KeyboardPicker.Actions() {
                 @Override public void onInsert(String text) { insertPickerText(text); }
                 @Override public void onClose() { closePicker(); }
+                @Override public View createQueryKeyboard(PickerQueryKeyboard.TextSink append,
+                        Runnable delete, Runnable submit) {
+                    LatinKeyboardView view = (LatinKeyboardView) getLayoutInflater().inflate(mThemeConfig.layout, null);
+                    view.setBackgroundResource(mThemeConfig.drawable);
+                    int layout = (!mKeyboardConfig.latin || mLayoutConfig.layout <= 0)
+                            ? mKeyboardConfig.qwerty : mLayoutConfig.layout;
+                    new PickerQueryKeyboard(view, new LatinKeyboard(LatinIME.this, layout),
+                            new LatinKeyboard(LatinIME.this, R.xml.kbd_alt), append, delete, submit);
+                    return view;
+                }
                 @Override public void onAddEmote() {
                     EditorInfo host = getCurrentInputEditorInfo();
                     if (host == null || "com.ratskey.keyboard.CUSTOM_EMOTE_EDITOR".equals(host.privateImeOptions)) return;

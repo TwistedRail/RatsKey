@@ -42,7 +42,7 @@ final class UnicodePanel extends LinearLayout {
     private String filterLabel = "Mathematical Operators";
     private String query = "";
     private String draft = "";
-    private boolean editing, numbers, shifted;
+    private boolean editing;
     private int generation;
     private TextView draftView;
     private GridView grid;
@@ -233,8 +233,6 @@ final class UnicodePanel extends LinearLayout {
     private void edit() {
         draft = query;
         editing = true;
-        shifted = false;
-        numbers = false;
         drawPad();
     }
 
@@ -253,40 +251,15 @@ final class UnicodePanel extends LinearLayout {
         Button clear = button("Clear", () -> { draft = ""; updateDraft(); });
         clear.setContentDescription("Clear search");
         bar.addView(clear);
-        String[] lines = numbers ? new String[]{"1234567890", "+-{}[]()#=", "\\/.,;:'!?@"}
-                : new String[]{"qwertyuiop", "asdfghjkl", "zxcvbnm"};
-        for (String chars : lines) {
-            LinearLayout row = padRow();
-            for (int i = 0; i < chars.length(); i++) {
-                String value = chars.substring(i, i + 1);
-                if (shifted) value = value.toUpperCase(Locale.ROOT);
-                final String key = value;
-                row.addView(button(key, () -> append(key)), weight());
-            }
-        }
-        LinearLayout bottom = padRow();
-        bottom.addView(button(numbers ? "ABC" : "123", () -> { numbers = !numbers; drawPad(); }), weight());
-        Button shift = button("⇧", () -> { shifted = !shifted; numbers = false; drawPad(); });
-        shift.setContentDescription("Shift");
-        shift.setSelected(shifted);
-        bottom.addView(shift, weight());
-        bottom.addView(button("Space", () -> append(" ")), weighted(1.4f));
-        Button del = button("⌫", this::delete);
-        del.setContentDescription("Delete");
-        bottom.addView(del, weight());
-        bottom.addView(button("Search", this::submit), weighted(1.5f));
-    }
-
-    private LinearLayout padRow() {
-        LinearLayout row = new LinearLayout(getContext());
-        addView(row, new LayoutParams(-1, 0, 1));
-        return row;
+        Button search = button("Search", this::submit);
+        bar.addView(search);
+        addView(actions.createQueryKeyboard(this::append, this::delete, this::submit), fill);
     }
 
     private void append(String text) {
         if (draft.length() + text.length() > 96) return;
         draft += text;
-        if (shifted && !numbers) { shifted = false; drawPad(); } else updateDraft();
+        updateDraft();
     }
 
     private void updateDraft() { draftView.setText(draft); }

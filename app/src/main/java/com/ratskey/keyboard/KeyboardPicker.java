@@ -30,10 +30,14 @@ final class KeyboardPicker extends LinearLayout {
         void onInsert(String text);
         void onClose();
         void onAddEmote();
+        View createQueryKeyboard(PickerQueryKeyboard.TextSink append, Runnable delete, Runnable submit);
     }
 
     private final KeyboardPalette palette;
     private final GridView grid;
+    private final Button searchButton;
+    private LinearLayout emojiQueryPanel;
+    private String emojiQuery = "", emojiDraft = "";
     private final View gridArea;
     private final Button emoteTab;
     private final Button emojiTab;
@@ -87,6 +91,10 @@ final class KeyboardPicker extends LinearLayout {
         categoryButton.setOnClickListener(v -> chooseCategory());
         header.addView(categoryButton, new LayoutParams(dp(48), dp(48)));
 
+        searchButton = tab(R.string.km_tools_emoji);
+        searchButton.setText("Search emoji");
+        searchButton.setOnClickListener(v -> editEmojiQuery());
+        addView(searchButton, new LayoutParams(-1, dp(36)));
         grid = new GridView(context);
         grid.setNumColumns(GridView.AUTO_FIT);
         grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
@@ -155,6 +163,12 @@ final class KeyboardPicker extends LinearLayout {
     }
 
     void refresh() {
+        if (emojiQueryPanel != null) {
+            removeView(emojiQueryPanel);
+            emojiQueryPanel = null;
+        }
+        searchButton.setVisibility(emotes || unicode ? GONE : VISIBLE);
+        searchButton.setText(emojiQuery.isEmpty() ? "Search emoji" : emojiQuery + "  ▾");
         styleTab(unicodeTab, unicode);
         styleTab(emoteTab, emotes);
         styleTab(emojiTab, !emotes && !unicode);
@@ -177,11 +191,45 @@ final class KeyboardPicker extends LinearLayout {
             unique.addAll(legacyEmotes);
             entries = new ArrayList<>(unique);
         } else {
-            entries = group < 0 ? catalog.all : catalog.groups.get(group);
+            entries = emojiQuery.isEmpty()
+                    ? (group < 0 ? catalog.all : catalog.groups.get(group))
+                    : catalog.search.find(emojiQuery);
         }
         grid.setColumnWidth(dp(emotes ? 96 : 46));
         grid.setAdapter(new EntryAdapter(entries, emotes));
         grid.setSelection(0);
+    }
+
+    private void editEmojiQuery() {
+        if (emojiQueryPanel != null) return;
+        emojiDraft = emojiQuery;
+        gridArea.setVisibility(GONE);
+        searchButton.setVisibility(GONE);
+        emojiQueryPanel = new LinearLayout(getContext());
+        emojiQueryPanel.setOrientation(VERTICAL);
+        addView(emojiQueryPanel, new LayoutParams(-1, 0, 1));
+        LinearLayout bar = new LinearLayout(getContext());
+        emojiQueryPanel.addView(bar, new LayoutParams(-1, dp(38)));
+        TextView text = new TextView(getContext());
+        text.setTextColor(palette.text);
+        text.setSingleLine(true);
+        text.setHint("Emoji name or code point");
+        text.setText(emojiDraft);
+        bar.addView(text, new LayoutParams(0, -1, 1));
+        Button clear = new Button(getContext()); clear.setText("Clear");
+        clear.setOnClickListener(v -> { emojiDraft = ""; text.setText(emojiDraft); });
+        bar.addView(clear);
+        Runnable submit = () -> { emojiQuery = emojiDraft.trim(); refresh(); };
+        Button search = new Button(getContext()); search.setText("Search");
+        search.setOnClickListener(v -> submit.run()); bar.addView(search);
+        View keys = actions.createQueryKeyboard(value -> {
+            if (emojiDraft.length() + value.length() <= 96) emojiDraft += value;
+            text.setText(emojiDraft);
+        }, () -> {
+            if (!emojiDraft.isEmpty()) emojiDraft = emojiDraft.substring(0, emojiDraft.offsetByCodePoints(emojiDraft.length(), -1));
+            text.setText(emojiDraft);
+        }, submit);
+        emojiQueryPanel.addView(keys, new LayoutParams(-1, 0, 1));
     }
 
     private void chooseCategory() {
@@ -194,6 +242,7 @@ final class KeyboardPicker extends LinearLayout {
         categoryMenu.getMenu().findItem(group + 1).setChecked(true);
         categoryMenu.setOnMenuItemClickListener(item -> {
             group = item.getItemId() - 1;
+            emojiQuery = "";
             refresh();
             return true;
         });
