@@ -27,7 +27,8 @@ import java.util.List;
 /** Replaces the visible keys while browsing. Each entry is committed as one complete string. */
 final class KeyboardPicker extends LinearLayout {
     interface Actions {
-        void onInsert(String text);
+        boolean onInsert(String text);
+        boolean canRecordEmojiRecent();
         void onClose();
         void onAddEmote();
         View createQueryKeyboard(PickerQueryKeyboard.TextSink append, Runnable delete, Runnable submit);
@@ -36,6 +37,9 @@ final class KeyboardPicker extends LinearLayout {
     private final KeyboardPalette palette;
     private final GridView grid;
     private final Button searchButton;
+    private final LinearLayout recentRow;
+    private final EmojiRecents recents;
+    private final android.content.SharedPreferences recentPrefs;
     private LinearLayout emojiQueryPanel;
     private String emojiQuery = "", emojiDraft = "";
     private final View gridArea;
@@ -61,6 +65,8 @@ final class KeyboardPicker extends LinearLayout {
         palette = KeyboardPalette.active(context);
         categoryNames = getResources().getStringArray(R.array.km_tools_category_names);
         catalog = EmojiCatalog.get(context);
+        recentPrefs = context.getSharedPreferences("emoji_recents", Context.MODE_PRIVATE);
+        recents = EmojiRecents.restore(24, recentPrefs.getString("values", ""));
         readLegacyEmotes(R.xml.kbd_emo1);
         readLegacyEmotes(R.xml.kbd_emo2);
         setOrientation(VERTICAL);
@@ -95,6 +101,9 @@ final class KeyboardPicker extends LinearLayout {
         searchButton.setText("Search emoji");
         searchButton.setOnClickListener(v -> editEmojiQuery());
         addView(searchButton, new LayoutParams(-1, dp(36)));
+        recentRow = new LinearLayout(context);
+        recentRow.setGravity(Gravity.CENTER_VERTICAL);
+        addView(recentRow, new LayoutParams(-1, dp(42)));
         grid = new GridView(context);
         grid.setNumColumns(GridView.AUTO_FIT);
         grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
@@ -103,7 +112,7 @@ final class KeyboardPicker extends LinearLayout {
         grid.setHorizontalSpacing(dp(3));
         grid.setVerticalSpacing(dp(3));
         grid.setOnItemClickListener((parent, item, position, id) ->
-                actions.onInsert((String) parent.getItemAtPosition(position)));
+                select((String) parent.getItemAtPosition(position), !emotes));
         grid.setOnItemLongClickListener((parent, item, position, id) -> {
             if (emotes) return false;
             List<String> variants = catalog.variants.of((String) parent.getItemAtPosition(position));
@@ -114,7 +123,7 @@ final class KeyboardPicker extends LinearLayout {
                 variantMenu.getMenu().add(0, i, i, value + "  " + catalog.names.get(value));
             }
             variantMenu.setOnMenuItemClickListener(option -> {
-                actions.onInsert(variants.get(option.getItemId()));
+                select(variants.get(option.getItemId()), true);
                 return true;
             });
             variantMenu.setOnDismissListener(menu -> variantMenu = null);
@@ -168,6 +177,7 @@ final class KeyboardPicker extends LinearLayout {
             emojiQueryPanel = null;
         }
         searchButton.setVisibility(emotes || unicode ? GONE : VISIBLE);
+        refreshRecents();
         searchButton.setText(emojiQuery.isEmpty() ? "Search emoji" : emojiQuery + "  ▾");
         styleTab(unicodeTab, unicode);
         styleTab(emoteTab, emotes);
@@ -200,11 +210,51 @@ final class KeyboardPicker extends LinearLayout {
         grid.setSelection(0);
     }
 
+    private void select(String value, boolean emoji) {
+        if (actions.onInsert(value) && emoji && actions.canRecordEmojiRecent()) {
+            recents.add(value);
+            saveRecents();
+            refreshRecents();
+        }
+    }
+
+    private void saveRecents() {
+        recentPrefs.edit().putString("values", recents.serialize()).apply();
+    }
+
+    private void refreshRecents() {
+        recentRow.removeAllViews();
+        boolean show = !emotes && !unicode && actions.canRecordEmojiRecent() && !recents.values().isEmpty();
+        recentRow.setVisibility(show ? VISIBLE : GONE);
+        if (!show) return;
+        Button clear = new Button(getContext());
+        clear.setText("Clear recents");
+        clear.setTextSize(10);
+        clear.setOnClickListener(v -> { recents.clear(); saveRecents(); refreshRecents(); });
+        recentRow.addView(clear, new LayoutParams(-2, -1));
+        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(getContext());
+        recentRow.addView(scroll, new LayoutParams(0, -1, 1));
+        LinearLayout tiles = new LinearLayout(getContext());
+        scroll.addView(tiles);
+        for (String value : recents.values()) {
+            if (!catalog.names.containsKey(value)) continue;
+            TextView tile = new TextView(getContext());
+            tile.setGravity(Gravity.CENTER);
+            tile.setTypeface(catalog.font);
+            tile.setTextSize(24);
+            tile.setText(value);
+            tile.setContentDescription(catalog.names.get(value));
+            tile.setOnClickListener(v -> select(value, true));
+            tiles.addView(tile, new LayoutParams(dp(42), -1));
+        }
+    }
+
     private void editEmojiQuery() {
         if (emojiQueryPanel != null) return;
         emojiDraft = emojiQuery;
         gridArea.setVisibility(GONE);
         searchButton.setVisibility(GONE);
+        recentRow.setVisibility(GONE);
         emojiQueryPanel = new LinearLayout(getContext());
         emojiQueryPanel.setOrientation(VERTICAL);
         addView(emojiQueryPanel, new LayoutParams(-1, 0, 1));

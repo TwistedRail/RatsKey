@@ -852,7 +852,11 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
     private void openPicker(boolean emotes) {
         if (mPicker == null) {
             mPicker = new KeyboardPicker(this, new KeyboardPicker.Actions() {
-                @Override public void onInsert(String text) { insertPickerText(text); }
+                @Override public boolean onInsert(String text) { return insertPickerText(text); }
+                @Override public boolean canRecordEmojiRecent() {
+                    return getCurrentInputEditorInfo() != null && !isPasswordField()
+                            && EditorInputPolicy.allowsLearning(mImeOptions);
+                }
                 @Override public void onClose() { closePicker(); }
                 @Override public View createQueryKeyboard(PickerQueryKeyboard.TextSink append,
                         Runnable delete, Runnable submit) {
@@ -892,9 +896,9 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
         return true;
     }
 
-    private void insertPickerText(String text) {
+    private boolean insertPickerText(String text) {
         InputConnection editor = IC();
-        if (editor == null) return;
+        if (editor == null) return false;
         editor.beginBatchEdit();
         try {
             resetCombo();
@@ -906,8 +910,10 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
                     mEvaluations.clear();
                 }
                 addExpected(start + text.length());
+                return true;
             } else {
                 toolbarMessage(R.string.editor_action_unavailable);
+                return false;
             }
         } finally {
             editor.endBatchEdit();
