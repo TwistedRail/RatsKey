@@ -1440,6 +1440,8 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
                     case 46:
                         if (this.mThemeConfig != null) {
                             this.mKeyboardView.setDrawDotSweep(this.mThemeConfig.dotsweep);
+                            this.mKeyboardView.setDotSweepLabels(new int[]{localizePunctuation(44), localizePunctuation(39),
+                                    localizePunctuation(63), localizePunctuation(34), localizePunctuation(33), localizePunctuation(46)});
                         }
                         break;
                 }
@@ -2375,7 +2377,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
         }
         if (trackSpaceCursor(me)) return true;
         boolean arabicLetters = getKeyboard() == mKeyboard && mKeyboard.isArabicLetterLayout();
-        if (mArabicPopup != null && mArabicPopup.touch(me, arabicLetters, !isPasswordField() && getKeyboard() == mKeyboard)) return true;
+        if (mArabicPopup != null && mArabicPopup.touch(me, arabicLetters)) return true;
         trackShiftMenu(me);
         handleModifiers(me);
         if (action == 0) {
@@ -2463,6 +2465,14 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
                 }
             }
         }
+        if (action == MotionEvent.ACTION_MOVE && mLastPrimaryCode == 46 && mKeyboardView.isDotSweepDrawn()) {
+            Trace preview = getPrimaryTrace();
+            if (preview != null && !preview.getPath().isEmpty()) {
+                SweepDirection direction = calcSweepDirection(preview.getPath().get(0),
+                        (Point) Utils.getLast(preview.getPath()), preview.MIN_PATH_LENGTH);
+                mKeyboardView.setDotSweepSelection(localizePunctuation(punctuationSweepCode(direction)));
+            }
+        }
         if (action == MotionEvent.ACTION_UP && mLastPrimaryCode == 32) {
             Trace spaceTrace = getPrimaryTrace();
             if (spaceTrace != null && spaceTrace.isSweep()) {
@@ -2528,6 +2538,17 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
         }
     }
 
+    private int punctuationSweepCode(SweepDirection sd) {
+        switch ($SWITCH_TABLE$com$ratskey$keyboard$LatinIME$SweepDirection()[sd.ordinal()]) {
+            case 2: return 44;
+            case 3: return 39;
+            case 4: return 63;
+            case 5: return 34;
+            case 6: return 33;
+            default: return 46;
+        }
+    }
+
     private boolean handleSweep(Trace t, int primaryCode, SweepDirection sd) {
         int code;
         switch (primaryCode) {
@@ -2563,26 +2584,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
                 return true;
             case 10:
             case 46:
-                switch ($SWITCH_TABLE$com$ratskey$keyboard$LatinIME$SweepDirection()[sd.ordinal()]) {
-                    case 2:
-                        code = 44;
-                        break;
-                    case 3:
-                        code = 39;
-                        break;
-                    case 4:
-                        code = 63;
-                        break;
-                    case 5:
-                        code = 34;
-                        break;
-                    case 6:
-                        code = 33;
-                        break;
-                    default:
-                        code = 46;
-                        break;
-                }
+                code = punctuationSweepCode(sd);
                 t.invalidate();
                 onKey(localizePunctuation(code), null);
                 this.mIgnoreNextCode = this.mPressCounter + 1;

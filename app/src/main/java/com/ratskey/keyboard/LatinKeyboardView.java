@@ -26,6 +26,11 @@ public class LatinKeyboardView extends KeyboardView {
     private Rect mClip;
     private int[] mColors;
     private WeakReference<Context> mContext;
+    private int[] dotSweepLabels;
+    private int dotSweepSelection = 46;
+    boolean isDotSweepDrawn() { return mDotSweepDraw; }
+    void setDotSweepLabels(int[] values) { dotSweepLabels = values; dotSweepSelection = values[5]; invalidate(); }
+    void setDotSweepSelection(int code) { dotSweepSelection = code; invalidate(); }
     private Bitmap mDotSweepBitmap;
     private boolean mDotSweepDraw;
     private int mDotSweepId;
@@ -222,28 +227,32 @@ public class LatinKeyboardView extends KeyboardView {
     }
 
     private void drawDotSweep(Canvas canvas) {
-        if (this.mDotSweepBitmap == null) {
-            Context context = Utils.getContext(this.mContext);
-            if (context != null) {
-                this.mDotSweepBitmap = BitmapFactory.decodeResource(context.getResources(), this.mDotSweepId);
-            } else {
-                return;
-            }
+        if (dotSweepLabels == null) return;
+        Keyboard.Key period = null;
+        for (Keyboard.Key key : getKeyboard().getKeys()) {
+            if (key.codes != null && key.codes.length > 0 && key.codes[0] == 46) { period = key; break; }
         }
-        int cw = this.mClip.right > 0 ? this.mClip.right : canvas.getWidth();
-        int ch = this.mClip.bottom > 0 ? this.mClip.bottom : canvas.getHeight();
-        float width = Math.max((cw * 3) / 10, (ch * 3) / 4);
-        float ratio = ((160.0f / canvas.getDensity()) * this.mDotSweepBitmap.getWidth()) / 320.0f;
-        float width2 = width * ratio;
-        float height = width * ratio;
-        float left = ((cw * 7.5f) / 10.0f) - (width2 / 2.0f);
-        float right = ((cw * 7.5f) / 10.0f) + (width2 / 2.0f);
-        float top = ((ch * 3.5f) / 4.0f) - (height / 2.0f);
-        float bottom = ((ch * 3.5f) / 4.0f) + (height / 2.0f);
-        RectF dst = new RectF(left, top, right, bottom);
-        Paint paint = new Paint();
-        paint.setFilterBitmap(true);
-        canvas.drawBitmap(this.mDotSweepBitmap, (Rect) null, dst, paint);
+        if (period == null) return;
+        float density = getResources().getDisplayMetrics().density;
+        float radius = Math.min(62 * density, Math.min(getWidth(), getHeight()) / 3f);
+        float cell = radius * .28f;
+        float cx = Math.max(radius + cell, Math.min(getWidth() - radius - cell, period.x + period.width / 2f));
+        float cy = Math.max(radius + cell, Math.min(getHeight() - cell, period.y + period.height / 2f));
+        KeyboardPalette palette = KeyboardPalette.active(getContext());
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        for (int i = 0; i < dotSweepLabels.length; i++) {
+            double a = Math.PI + i * Math.PI / 4;
+            float x = i == 5 ? cx : cx + radius * (float)Math.cos(a);
+            float y = i == 5 ? cy : cy + radius * (float)Math.sin(a);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(dotSweepLabels[i] == dotSweepSelection ? palette.pressed : palette.modifier);
+            canvas.drawCircle(x, y, cell, paint);
+            paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(density); paint.setColor(palette.outline);
+            canvas.drawCircle(x, y, cell, paint);
+            paint.setStyle(Paint.Style.FILL); paint.setColor(palette.text); paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTextSize(cell * 1.35f);
+            canvas.drawText(new String(Character.toChars(dotSweepLabels[i])), x, y - (paint.ascent()+paint.descent())/2, paint);
+        }
     }
 
     private void tracePointer(int index, float x, float y) {
