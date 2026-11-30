@@ -30,7 +30,7 @@ final class KeyboardToolbar extends LinearLayout {
         setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        setBackgroundColor(palette.deck);
+        setBackground(GradientPaint.background(palette.deck,palette.deckGradient));
         addTool(R.string.km_tools_emoji, R.drawable.km_tools_emoji, actions::onOpenPicker);
         addTool(R.string.km_tools_copy, R.drawable.km_tools_copy, actions::onCopy);
         addTool(R.string.km_tools_paste, R.drawable.km_tools_paste, actions::onPaste);

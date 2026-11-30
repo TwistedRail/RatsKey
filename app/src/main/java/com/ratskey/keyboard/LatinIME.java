@@ -800,7 +800,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
         mAppliedPalette = KeyboardPalette.active(this);
         mPicker = null;
         mInputPanel = new LinearLayout(this);
-        mInputPanel.setBackgroundColor(mAppliedPalette.deck);
+        mInputPanel.setBackground(GradientPaint.background(mAppliedPalette.deck,mAppliedPalette.deckGradient));
         mInputPanel.setOrientation(LinearLayout.VERTICAL);
         mFaces = new FrameLayout(this);
         mTypingFace = new LinearLayout(this);
@@ -998,7 +998,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
                 }
             });
         }
-        mCandidatesView.setBackgroundColor(mAppliedPalette.deck);
+        mCandidatesView.setBackground(GradientPaint.background(mAppliedPalette.deck,mAppliedPalette.deckGradient));
         styleCandidates(mCandidatesView);
     }
 

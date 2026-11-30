@@ -59,7 +59,7 @@ final class UnicodePanel extends LinearLayout {
         this.editingChanged = editingChanged;
         glyphs = new UnicodeGlyphs(context);
         setOrientation(VERTICAL);
-        setBackgroundColor(palette.deck);
+        setBackground(GradientPaint.background(palette.deck,palette.deckGradient));
     }
 
     void browse() {
