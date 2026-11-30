@@ -49,6 +49,7 @@ final class KeyboardPicker extends LinearLayout {
     private boolean emotes;
     private int group = -1;
     private PopupMenu categoryMenu;
+    private PopupMenu variantMenu;
 
     KeyboardPicker(Context context, Actions actions) {
         super(context);
@@ -95,6 +96,23 @@ final class KeyboardPicker extends LinearLayout {
         grid.setVerticalSpacing(dp(3));
         grid.setOnItemClickListener((parent, item, position, id) ->
                 actions.onInsert((String) parent.getItemAtPosition(position)));
+        grid.setOnItemLongClickListener((parent, item, position, id) -> {
+            if (emotes) return false;
+            List<String> variants = catalog.variants.of((String) parent.getItemAtPosition(position));
+            if (variants.size() < 2) return false;
+            variantMenu = new PopupMenu(getContext(), item);
+            for (int i = 0; i < variants.size(); i++) {
+                String value = variants.get(i);
+                variantMenu.getMenu().add(0, i, i, value + "  " + catalog.names.get(value));
+            }
+            variantMenu.setOnMenuItemClickListener(option -> {
+                actions.onInsert(variants.get(option.getItemId()));
+                return true;
+            });
+            variantMenu.setOnDismissListener(menu -> variantMenu = null);
+            variantMenu.show();
+            return true;
+        });
         gridArea = PickerScrollBar.beside(grid, palette);
         addView(gridArea, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
         refresh();
@@ -260,6 +278,7 @@ final class KeyboardPicker extends LinearLayout {
 
     @Override protected void onDetachedFromWindow() {
         if (categoryMenu != null) categoryMenu.dismiss();
+        if (variantMenu != null) variantMenu.dismiss();
         if (unicodePanel != null) unicodePanel.release();
         super.onDetachedFromWindow();
     }

@@ -5,3 +5,5 @@ The offline picker includes all 3,963 fully qualified emoji sequences in Unicode
 To regenerate the catalog, download the [pinned Unicode data](https://www.unicode.org/Public/18.0.0/emoji/emoji-test.txt), then run `python3 tools/emoji/import_unicode.py path/to/emoji-test.txt` from the project root. The importer checks the upstream file hash.
 
 The picker bundles the [Noto Color Emoji font at commit 99701e0](https://github.com/googlefonts/noto-emoji/blob/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/fonts/NotoColorEmoji.ttf). Its SHA-256 is `15671215ab769fdc7162a045d56fd7d7e477c51b04e6b3c761d914d8fdd6cc44`. A HarfBuzz shaping check produced one non-missing glyph for every catalog entry. The Unicode and font licenses are packaged beside the catalog.
+
+The picker groups skin-tone variants by the exact official Unicode name prefix and a recognized skin-tone suffix. A variant is grouped only when the prefix identifies one unique catalog entry; unmatched entries and standalone modifier components stay visible. Mixed-tone handshakes use the same rule. Long-pressing a base tile opens its variant list and commits the original sequence verbatim.

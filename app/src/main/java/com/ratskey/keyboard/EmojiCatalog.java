@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -16,8 +16,9 @@ final class EmojiCatalog {
     private static EmojiCatalog instance;
     final List<String> all = new ArrayList<>();
     final List<List<String>> groups = new ArrayList<>();
-    final Map<String, String> names = new HashMap<>();
+    final Map<String, String> names = new LinkedHashMap<>();
     final Typeface font;
+    final EmojiVariants variants;
 
     static synchronized EmojiCatalog get(Context context) {
         if (instance == null) instance = new EmojiCatalog(context);
@@ -39,6 +40,9 @@ final class EmojiCatalog {
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read packaged emoji catalog", e);
         }
+        variants = new EmojiVariants(names);
+        all.retainAll(variants.bases());
+        for (List<String> group : groups) group.retainAll(all);
         font = Typeface.createFromAsset(context.getAssets(), "emoji/NotoColorEmoji.ttf");
     }
 }
