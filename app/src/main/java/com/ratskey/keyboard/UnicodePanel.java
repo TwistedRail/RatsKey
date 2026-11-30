@@ -35,6 +35,8 @@ final class UnicodePanel extends LinearLayout {
     private final KeyboardPalette palette;
     private final UnicodeGlyphs glyphs;
     private final KeyboardPicker.Actions actions;
+    interface EditingChanged { void update(boolean editing); }
+    private final EditingChanged editingChanged;
     private final ViewGroup.LayoutParams fill = new LayoutParams(-1, 0, 1);
     private UnicodeCatalog catalog;
     private CursorAdapter adapter;
@@ -42,17 +44,19 @@ final class UnicodePanel extends LinearLayout {
     private String filterLabel = "Mathematical Operators";
     private String query = "";
     private String draft = "";
-    private boolean editing, numbers, shifted;
+    private boolean editing;
     private int generation;
-    private TextView draftView;
+    private PickerSearchBar queryBar;
+    private int previewGeneration;
     private GridView grid;
     private TextView message;
     private PopupMenu altMenu;
 
-    UnicodePanel(Context context, KeyboardPalette palette, KeyboardPicker.Actions actions) {
+    UnicodePanel(Context context, KeyboardPalette palette, KeyboardPicker.Actions actions, EditingChanged editingChanged) {
         super(context);
         this.palette = palette;
         this.actions = actions;
+        this.editingChanged = editingChanged;
         glyphs = new UnicodeGlyphs(context);
         setOrientation(VERTICAL);
         setBackgroundColor(palette.deck);
@@ -60,6 +64,7 @@ final class UnicodePanel extends LinearLayout {
 
     void browse() {
         editing = false;
+        editingChanged.update(false);
         clearViews();
         int request = generation;
         LinearLayout bar = bar();
@@ -233,63 +238,51 @@ final class UnicodePanel extends LinearLayout {
     private void edit() {
         draft = query;
         editing = true;
-        shifted = false;
-        numbers = false;
+        editingChanged.update(true);
         drawPad();
     }
 
     private void drawPad() {
         clearViews();
-        LinearLayout bar = bar();
-        draftView = label("", 14);
-        draftView.setSingleLine(true);
-        draftView.setGravity(Gravity.CENTER_VERTICAL);
-        draftView.setEllipsize(TextUtils.TruncateAt.START);
-        draftView.setHint("Name, U+, Alt+ or \\LaTeX");
-        draftView.setHintTextColor(palette.accent);
-        draftView.setContentDescription("Unicode search query");
-        bar.addView(draftView, weight());
-        draftView.setText(draft);
-        Button clear = button("Clear", () -> { draft = ""; updateDraft(); });
-        clear.setContentDescription("Clear search");
-        bar.addView(clear);
-        String[] lines = numbers ? new String[]{"1234567890", "+-{}[]()#=", "\\/.,;:'!?@"}
-                : new String[]{"qwertyuiop", "asdfghjkl", "zxcvbnm"};
-        for (String chars : lines) {
-            LinearLayout row = padRow();
-            for (int i = 0; i < chars.length(); i++) {
-                String value = chars.substring(i, i + 1);
-                if (shifted) value = value.toUpperCase(Locale.ROOT);
-                final String key = value;
-                row.addView(button(key, () -> append(key)), weight());
-            }
-        }
-        LinearLayout bottom = padRow();
-        bottom.addView(button(numbers ? "ABC" : "123", () -> { numbers = !numbers; drawPad(); }), weight());
-        Button shift = button("⇧", () -> { shifted = !shifted; numbers = false; drawPad(); });
-        shift.setContentDescription("Shift");
-        shift.setSelected(shifted);
-        bottom.addView(shift, weight());
-        bottom.addView(button("Space", () -> append(" ")), weighted(1.4f));
-        Button del = button("⌫", this::delete);
-        del.setContentDescription("Delete");
-        bottom.addView(del, weight());
-        bottom.addView(button("Search", this::submit), weighted(1.5f));
-    }
-
-    private LinearLayout padRow() {
-        LinearLayout row = new LinearLayout(getContext());
-        addView(row, new LayoutParams(-1, 0, 1));
-        return row;
+        queryBar = new PickerSearchBar(getContext(), palette, "Unicode search", actions::onClose);
+        addView(queryBar, new LayoutParams(-1, dp(48)));
+        updateDraft();
+        addView(actions.createQueryKeyboard(this::append, this::delete, this::submit), fill);
     }
 
     private void append(String text) {
         if (draft.length() + text.length() > 96) return;
         draft += text;
-        if (shifted && !numbers) { shifted = false; drawPad(); } else updateDraft();
+        updateDraft();
     }
 
-    private void updateDraft() { draftView.setText(draft); }
+    private void updateDraft() {
+        PickerSearchBar target = queryBar;
+        if (target == null) return;
+        target.query(draft);
+        target.clearResults();
+        int request = ++previewGeneration;
+        String text = draft.trim();
+        if (text.isEmpty()) return;
+        int viewGeneration = generation;
+        String group = filter;
+        WORKER.execute(() -> {
+            List<Integer> matches = new ArrayList<>();
+            try {
+                UnicodeCatalog data = UnicodeCatalog.open(getContext().getApplicationContext());
+                try (Cursor rows = data.find(text, group)) {
+                    while (matches.size() < 80 && rows.moveToNext()) matches.add(rows.getInt(0));
+                }
+                main.post(() -> {
+                    if (!editing || request != previewGeneration || viewGeneration != generation) return;
+                    for (int cp : matches) {
+                        TextView tile = target.result(new String(Character.toChars(cp)), UnicodeCatalog.code(cp), () -> insert(cp));
+                        glyphs.bind(tile, cp, 24);
+                    }
+                });
+            } catch (Exception error) { android.util.Log.e("RatsKeyUnicode", "Cannot load search preview", error); }
+        });
+    }
 
     private void delete() {
         if (!draft.isEmpty()) draft = draft.substring(0, draft.offsetByCodePoints(draft.length(), -1));
@@ -314,12 +307,15 @@ final class UnicodePanel extends LinearLayout {
 
     private void clearViews() {
         generation++;
+        previewGeneration++;
+        queryBar = null;
         if (altMenu != null) altMenu.dismiss();
         if (adapter != null) { adapter.changeCursor(null); adapter = null; }
         removeAllViews();
     }
 
-    void release() { editing = false; clearViews(); }
+    void release() { editing = false; draft = ""; clearViews(); }
+    void endSession() { query = ""; release(); }
 
     private LinearLayout bar() {
         LinearLayout bar = new LinearLayout(getContext());
