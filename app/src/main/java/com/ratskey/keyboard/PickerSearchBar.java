@@ -17,11 +17,11 @@ final class PickerSearchBar extends LinearLayout {
     private final HorizontalScrollView scroll;
     PickerSearchBar(Context context, KeyboardPalette palette, String hint, Runnable close) {
         super(context); this.palette = palette;
-        setGravity(Gravity.CENTER_VERTICAL); setBackgroundColor(palette.deck);
+        setGravity(Gravity.CENTER_VERTICAL); setBackground(GradientPaint.background(palette.deck,palette.deckGradient));
         setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         ImageButton keyboard = new ImageButton(context);
         keyboard.setImageResource(R.drawable.km_picker_keyboard);
-        keyboard.setColorFilter(palette.accent); keyboard.setBackgroundTintList(null); keyboard.setBackgroundColor(palette.deck);
+        keyboard.setColorFilter(palette.accent); keyboard.setBackgroundTintList(null); keyboard.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         keyboard.setContentDescription("Cancel search and return to keyboard");
         keyboard.setOnClickListener(v -> close.run());
         addView(keyboard, new LayoutParams(dp(42), -1));

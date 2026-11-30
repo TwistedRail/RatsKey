@@ -72,7 +72,7 @@ final class KeyboardPicker extends LinearLayout {
         readLegacyEmotes(R.xml.kbd_emo2);
         setOrientation(VERTICAL);
         setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
-        setBackgroundColor(palette.deck);
+        setBackground(GradientPaint.background(palette.deck,palette.deckGradient));
         setPadding(dp(4), 0, dp(4), 0);
         header = new LinearLayout(context);
         header.setOrientation(HORIZONTAL);

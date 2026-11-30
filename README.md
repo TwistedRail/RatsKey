@@ -82,8 +82,8 @@ There are bundled fonts for mathematical symbols, musical notation, emoji and ot
 
 ### Appearance
 
-- Multiple theme presets.
+- Unified Appearance & Themes manager with built-in presets and independent editable custom profiles.
 - Customizable key and background colors.
 - Interactive color picker.
-- Live keyboard theme preview.
+- Optional linear and radial gradients with editable color stops, per-key or continuous scope, and live keyboard/picker/search/punctuation previews.
 - Configurable keyboard dimensions and layouts.

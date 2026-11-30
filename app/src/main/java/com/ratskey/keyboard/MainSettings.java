@@ -37,23 +37,24 @@ public class MainSettings extends Activity {
     private void render() {
         screen.body.removeAllViews();
         screen.section(R.string.settings_appearance_group);
-        List<String> themes = ThemeConfig.getThemes(this);
-        String[] themeLabels = labels(themes, true);
+        ThemeProfileStore profiles = new ThemeProfileStore(this);
         String current = ThemeConfig.getCurrentTheme(this);
-        screen.row(getText(R.string.settings_theme), themeLabels[themes.indexOf(current)], null,
-                () -> choose(themes, themeLabels, current, true)).setId(R.id.itemSettingsThemes);
-        screen.row(getText(R.string.theme_colors_title), null, null,
-                () -> startActivity(new Intent(this, ThemeColorsActivity.class)));
+        String active = profiles.activeLabel();
+        if (active == null) {
+            try { active = ThemeConfig.getTheme(this, current).label; } catch (Exception e) { active = current; }
+        }
+        screen.row(getText(R.string.theme_manager_title), active, null,
+                () -> startActivity(new Intent(this, ThemeManagerActivity.class))).setId(R.id.itemSettingsThemes);
 
         screen.section(R.string.settings_input_group);
         screen.row(getText(R.string.settings_languages),
                 getString(R.string.settings_enabled_count, KeyboardConfig.getEnabledKeyboards(this).size()), null,
                 () -> startActivity(new Intent(this, LanguageSelector.class))).setId(R.id.itemSettingsLanguages);
         List<String> layouts = LayoutConfig.getLayouts(this);
-        String[] layoutLabels = labels(layouts, false);
+        String[] layoutLabels = labels(layouts);
         String layout = LayoutConfig.getCurrentLayout(this);
         screen.row(getText(R.string.settings_layout), layoutLabels[layouts.indexOf(layout)], null,
-                () -> choose(layouts, layoutLabels, layout, false)).setId(R.id.itemSettingsLayout);
+                () -> choose(layouts, layoutLabels, layout)).setId(R.id.itemSettingsLayout);
 
         screen.section(R.string.settings_typing_group);
         toggle(R.id.itemSettingsAutoSpace, R.string.settings_auto_space, R.string.settings_auto_space_desc, PREFERENCES_AUTO_SPACE, false);
@@ -74,12 +75,12 @@ public class MainSettings extends Activity {
                 });
     }
 
-    private String[] labels(List<String> names, boolean theme) {
+    private String[] labels(List<String> names) {
         String[] labels = new String[names.size()];
         for (int i = 0; i < names.size(); i++) {
             String name = names.get(i);
             try {
-                labels[i] = theme ? ThemeConfig.getTheme(this, name).label : LayoutConfig.getLayout(this, name).label;
+                labels[i] = LayoutConfig.getLayout(this, name).label;
             } catch (IOException | XmlPullParserException e) {
                 labels[i] = name;
             }
@@ -87,11 +88,10 @@ public class MainSettings extends Activity {
         return labels;
     }
 
-    private void choose(List<String> names, String[] labels, String current, boolean theme) {
-        new AlertDialog.Builder(this).setTitle(theme ? R.string.settings_theme : R.string.settings_layout)
+    private void choose(List<String> names, String[] labels, String current) {
+        new AlertDialog.Builder(this).setTitle(R.string.settings_layout)
                 .setSingleChoiceItems(labels, names.indexOf(current), (dialog, i) -> {
-                    if (theme) ThemeConfig.setCurrentTheme(this, names.get(i));
-                    else LayoutConfig.setCurrentLayout(this, names.get(i));
+                    LayoutConfig.setCurrentLayout(this, names.get(i));
                     dialog.dismiss();
                     render();
                 }).setNegativeButton(android.R.string.cancel, null).show();

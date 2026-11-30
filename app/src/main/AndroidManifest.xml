@@ -36,6 +36,7 @@
             android:label="@string/settings_title"
             android:name="com.ratskey.keyboard.MainSettings"
             android:exported="true"/>
+        <activity android:name="com.ratskey.keyboard.ThemeManagerActivity" android:theme="@style/RatsKeySettingsTheme" android:exported="false"/>
         <activity android:name="com.ratskey.keyboard.ThemeColorsActivity" android:theme="@style/RatsKeySettingsTheme" android:windowSoftInputMode="adjustResize" android:label="@string/theme_colors_title" android:exported="false"/>
         <activity
             android:theme="@style/RatsKeySettingsTheme"

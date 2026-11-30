@@ -4,6 +4,8 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.Shader;
+import java.util.HashMap;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.inputmethodservice.Keyboard;
@@ -14,6 +16,9 @@ import java.util.WeakHashMap;
 final class PaletteKeyPainter {
     private final WeakHashMap<Drawable, Drawable> tintedIcons = new WeakHashMap<>();
     private final Rect savedBounds = new Rect();
+    private final HashMap<String, Shader> shaders = new HashMap<>();
+    private KeyboardPalette cachedPalette;
+    private int cachedWidth, cachedHeight;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float density, keyText, labelText;
 
@@ -25,8 +30,16 @@ final class PaletteKeyPainter {
     }
 
     void draw(Canvas canvas, Keyboard keyboard, KeyboardPalette palette) {
+        paint.setShader(null);
         canvas.drawColor(palette.deck);
         if (keyboard == null) return;
+        int width=keyboard.getMinWidth(),height=keyboard.getHeight();
+        if (!palette.sameColors(cachedPalette) || cachedWidth!=width || cachedHeight!=height) {
+            shaders.clear(); cachedPalette=palette; cachedWidth=width; cachedHeight=height;
+        }
+        applyGradient(palette.deckGradient,"deck",0,0,width,height);
+        if (paint.getShader()!=null) canvas.drawRect(0,0,width,height,paint);
+        paint.setShader(null);
         for (Keyboard.Key k : keyboard.getKeys()) {
             if (canvas.quickReject(k.x, k.y, k.x + k.width, k.y + k.height, Canvas.EdgeType.AA)) continue;
             int code = k.codes != null && k.codes.length != 0 ? k.codes[0] : 0;
@@ -40,6 +53,16 @@ final class PaletteKeyPainter {
             canvas.drawRoundRect(l, t, r, b, radius, radius, paint);
             paint.setColor(fill);
             canvas.drawRoundRect(l + edge, t + edge, r - edge, b - edge, radius - edge, radius - edge, paint);
+            if (!k.pressed && !k.on) {
+                boolean sharedKeyGradient = palette.keyGradient.continuous && palette.keyGradient.mode != ThemeGradient.SOLID;
+                boolean specialOverride = function && (!sharedKeyGradient || palette.modifierGradient.mode != ThemeGradient.SOLID);
+                ThemeGradient gradient = specialOverride ? palette.modifierGradient : palette.keyGradient;
+                String role = specialOverride ? "modifier" : "key";
+                if (gradient.continuous) applyGradient(gradient,role,0,0,width,height);
+                else applyGradient(gradient,role,l,t,r,b);
+                if (paint.getShader()!=null) canvas.drawRoundRect(l+edge,t+edge,r-edge,b-edge,radius-edge,radius-edge,paint);
+                paint.setShader(null);
+            }
             float cx = k.x + k.width / 2f, cy = k.y + k.height / 2f;
             if (k.label != null && k.label.length() > 0) {
                 String label = k.label.toString();
@@ -68,5 +91,12 @@ final class PaletteKeyPainter {
                 face.setBounds(savedBounds);
             }
         }
+    }
+    private void applyGradient(ThemeGradient gradient, String role, float l,float t,float r,float b) {
+        if (gradient.mode==ThemeGradient.SOLID) { paint.setShader(null); return; }
+        String code=role+":"+l+":"+t+":"+r+":"+b;
+        Shader shader=shaders.get(code);
+        if(shader==null){shader=GradientPaint.shader(gradient,l,t,r,b); if(shader!=null) shaders.put(code,shader);}
+        paint.setColor(0xffffffff); paint.setShader(shader);
     }
 }
