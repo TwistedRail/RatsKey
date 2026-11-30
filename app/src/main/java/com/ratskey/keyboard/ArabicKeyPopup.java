@@ -28,7 +28,9 @@ final class ArabicKeyPopup {
     private float downX, downY;
     private PopupWindow window;
     private LinearLayout strip;
-    private boolean consume;
+    private boolean consume, radial;
+    private RadialSelection ring;
+    private RadialChoiceView radialView;
 
     ArabicKeyPopup(LatinKeyboardView anchor, Listener listener) {
         this.anchor = anchor;
@@ -36,16 +38,21 @@ final class ArabicKeyPopup {
         slop = ViewConfiguration.get(anchor.getContext()).getScaledTouchSlop();
     }
 
-    boolean touch(MotionEvent e, boolean enabled) {
+    boolean touch(MotionEvent e, boolean enabled, boolean punctuationEnabled) {
         int action = e.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
             cancel();
-            if (enabled) {
+            if (enabled || punctuationEnabled) {
                 downX = e.getX();
                 downY = e.getY();
                 Keyboard keyboard = anchor.getKeyboard();
                 pressedKey = Utils.point2Key(keyboard, Utils.correctPoint((int) downX, (int) downY, keyboard));
-                choices = pressedKey == null ? null : ArabicAlternates.choices(pressedKey.codes[0]);
+                int code = pressedKey == null ? 0 : pressedKey.codes[0];
+                radial = punctuationEnabled && ((!enabled && code == '.') || (enabled && code == '،'));
+                if (radial) {
+                    choices = enabled ? new String[]{"،", ".", "؟", "!", "'", "\"", ":", "؛", "-"}
+                            : new String[]{".", ",", "?", "!", "'", "\"", ":", ";", "-"};
+                } else choices = enabled && pressedKey != null ? ArabicAlternates.choices(code) : null;
                 if (choices != null) {
                     downTime = e.getDownTime();
                     pointerId = e.getPointerId(0);
@@ -60,7 +67,7 @@ final class ArabicKeyPopup {
             } else if (window != null && (action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP)) {
                 updateSelection(e.getX(), e.getY());
                 if (action == MotionEvent.ACTION_UP && selected >= 0) {
-                    String value = choices[indexForSlot(selected)];
+                    String value = choices[radial ? selected : indexForSlot(selected)];
                     cancel();
                     listener.onChoose(value);
                     return true;
@@ -96,6 +103,20 @@ final class ArabicKeyPopup {
         listener.onHold(pointerId, downTime, downX, downY);
         int[] location = new int[2];
         anchor.getLocationInWindow(location);
+        if (radial) {
+            float radius = Math.min(dp(78), Math.min(anchor.getWidth(), anchor.getHeight()) / 2.8f);
+            float margin = radius * 1.35f;
+            float cx = Math.max(margin, Math.min(anchor.getWidth() - margin, downX));
+            float cy = Math.max(margin, Math.min(anchor.getHeight() - margin, downY));
+            ring = new RadialSelection(cx, cy, radius, choices.length);
+            radialView = new RadialChoiceView(anchor.getContext(), choices, ring, radius);
+            window = new PopupWindow(radialView, anchor.getWidth(), anchor.getHeight(), false);
+            window.setTouchable(false);
+            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            window.showAtLocation(anchor, Gravity.TOP | Gravity.LEFT, location[0], location[1]);
+            updateSelection(downX, downY);
+            return;
+        }
         int inset = dp(3);
         cellWidth = Math.min(dp(47), (anchor.getWidth() - 2 * inset) / choices.length);
         int width = cellWidth * choices.length;
@@ -129,6 +150,12 @@ final class ArabicKeyPopup {
     }
 
     private void updateSelection(float x, float y) {
+        if (radial) {
+            boolean original = Math.hypot(x - downX, y - downY) <= slop;
+            selected = original ? 0 : ring.select(x, y);
+            radialView.highlight(selected);
+            return;
+        }
         int next = (int) ((x - popupLeft) / cellWidth);
         int margin = dp(18);
         boolean inOriginalKey = x >= pressedKey.x && x < pressedKey.x + pressedKey.width
@@ -152,6 +179,8 @@ final class ArabicKeyPopup {
         if (window != null) window.dismiss();
         window = null;
         strip = null;
+        radialView = null;
+        ring = null;
     }
 
     void cancel() {
@@ -160,5 +189,6 @@ final class ArabicKeyPopup {
         choices = null;
         pressedKey = null;
         consume = false;
+        radial = false;
     }
 }

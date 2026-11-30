@@ -2371,7 +2371,7 @@ public class LatinIME extends InputMethodService implements KeyboardView.OnKeybo
         }
         if (trackSpaceCursor(me)) return true;
         boolean arabicLetters = getKeyboard() == mKeyboard && mKeyboard.isArabicLetterLayout();
-        if (mArabicPopup != null && mArabicPopup.touch(me, arabicLetters)) return true;
+        if (mArabicPopup != null && mArabicPopup.touch(me, arabicLetters, !isPasswordField() && getKeyboard() == mKeyboard)) return true;
         trackShiftMenu(me);
         handleModifiers(me);
         if (action == 0) {
